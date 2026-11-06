@@ -136,6 +136,9 @@ function genPacketBase() {
 
 let alertsCache = [];
 let severityCountVal = { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0 };
+let lastAlertsFetch = 0;
+let alertsFetchInFlight = null;
+const ALERTS_MIN_INTERVAL = 10000; // stream-driven refreshes are throttled
 
 export function getSeverityCounts() { return severityCountVal; }
 
@@ -159,18 +162,30 @@ export async function refreshOverview() {
   }
 }
 
-export async function refreshAlerts() {
+export async function refreshAlerts(force = false) {
   if (get(mode) === 'demo') return; // demo alerts are generated locally
-  const res = await api.alerts({ limit: 200 });
-  if (res.ok && res.data?.status === 'success') {
-    alertsCache = res.data.data || [];
-    const counts = { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0 };
-    for (const a of alertsCache) counts[a.severity] = (counts[a.severity] || 0) + 1;
-    severityCountVal = counts;
-    alerts.set(mergeAlertStates(alertsCache));
-    const ov = get(overview);
-    if (ov) snapKpis(extractKpis({ kpis: ov.kpis }, 'live', counts));
+  const now = Date.now();
+  if (!force) {
+    /* Throttle: WS events arrive ~every 2s; a full table fetch per event
+       would hammer the backend. Stream-driven refreshes run at most once
+       every ALERTS_MIN_INTERVAL, and never concurrently. */
+    if (now - lastAlertsFetch < ALERTS_MIN_INTERVAL) return;
   }
+  if (alertsFetchInFlight) return alertsFetchInFlight;
+  lastAlertsFetch = now;
+  alertsFetchInFlight = (async () => {
+    const res = await api.alerts({ limit: 200 });
+    if (res.ok && res.data?.status === 'success') {
+      alertsCache = res.data.data || [];
+      const counts = { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0 };
+      for (const a of alertsCache) counts[a.severity] = (counts[a.severity] || 0) + 1;
+      severityCountVal = counts;
+      alerts.set(mergeAlertStates(alertsCache));
+      const ov = get(overview);
+      if (ov) snapKpis(extractKpis({ kpis: ov.kpis }, 'live', counts));
+    }
+  })().finally(() => { alertsFetchInFlight = null; });
+  return alertsFetchInFlight;
 }
 
 function mergeAlertStates(list) {
@@ -351,7 +366,7 @@ function startLiveMode(info) {
   backendInfo.set(info);
   mode.set('live');
   refreshOverview();
-  refreshAlerts();
+  refreshAlerts(true); // initial load is not throttled
   refreshModelInfo(true);
   connectWS();
   overviewTimer = setInterval(refreshOverview, 10000);

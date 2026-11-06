@@ -390,6 +390,12 @@ async def health_check():
     }
 
 
+@app.get("/health")
+async def health_alias():
+    """Unprefixed alias of /api/health so external probers/monitors don't 404."""
+    return await health_check()
+
+
 # ---------------------------------------------------------------------------
 # Auth endpoints (minimal: login, refresh, me)
 # ---------------------------------------------------------------------------
