@@ -1,13 +1,14 @@
 import { writable } from 'svelte/store';
 
-/* Global dark/light theme. Persisted; applies the .dark class on <html>. */
+/* Global dark/light theme. Persisted; applies the .dark class on <html>.
+   Light (carbon-paper enterprise) is the default per design system. */
 
 function initialTheme() {
   try {
     const saved = localStorage.getItem('evshield.theme');
     if (saved === 'light' || saved === 'dark') return saved;
   } catch (e) { /* ignore */ }
-  return 'dark'; // SOC default
+  return 'light'; // enterprise default
 }
 
 export const theme = writable(initialTheme());

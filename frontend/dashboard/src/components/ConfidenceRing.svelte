@@ -1,4 +1,4 @@
-<script>
+﻿<script>
   /** SVG circular progress ring for confidence scores. */
   export let value = 0;       // 0-100
   export let size = 132;

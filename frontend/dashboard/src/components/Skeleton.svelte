@@ -1,4 +1,4 @@
-<script>
+﻿<script>
   export let variant = 'card'; // card | chart | text | row
   export let count = 1;
 </script>

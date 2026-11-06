@@ -1,4 +1,4 @@
-<script>
+﻿<script>
   import Icon from './Icon.svelte';
 
   export let icon = 'inbox';

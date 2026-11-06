@@ -1,4 +1,4 @@
-<script>
+﻿<script>
   import PageHeader from '../components/PageHeader.svelte';
   import Panel from '../components/Panel.svelte';
   import Badge from '../components/Badge.svelte';
@@ -54,14 +54,14 @@
   }
 
   const FEATURE_LABELS = {
-    voltage_dev: 'ΔVoltage', energy_rate_dev: 'ΔEnergy consistency', packet_rate: 'Packet rate',
+    voltage_dev: 'Î”Voltage', energy_rate_dev: 'Î”Energy consistency', packet_rate: 'Packet rate',
     request_freq: 'Request freq', response_time_ms: 'Response time', auth_fail_rate: 'Auth failures',
     command_freq: 'Command freq', integrity_score: 'Integrity', traffic_intensity: 'Traffic intensity',
     protocol_type_idx: 'OCPP type', station_load_factor: 'Load factor'
   };
 </script>
 
-<PageHeader subtitle="Multi-head self-attention classifier · explainable AI · severity-aware alerting">
+<PageHeader subtitle="Multi-head self-attention classifier Â· explainable AI Â· severity-aware alerting">
   <button class="btn btn-soft btn-xs" on:click={() => inject('NORMAL')} disabled={injecting !== null}>
     {#if injecting === 'NORMAL'}<span class="spinner spin inline-block h-3 w-3 rounded-full border-2" style="border-top-color: var(--ac-cyan);"> </span>{:else}<Icon name="shield-check" size={12} />{/if}
     Inject normal telemetry
@@ -90,19 +90,19 @@
         </span>
         <div class="min-w-0">
           <div class="font-display text-[14px] font-bold txt-1">Tabular Transformer</div>
-          <div class="mono text-[10px] txt-3">Encoder · multi-head attention</div>
+          <div class="mono text-[10px] txt-3">Encoder Â· multi-head attention</div>
         </div>
         <span class="status-dot ml-auto {$backendInfo?.model_loaded === false ? 'dot-red' : 'dot-emerald'}"></span>
       </div>
       <div class="mono mt-3 grid grid-cols-2 gap-2 text-[10px] txt-2">
-        <div class="rounded-lg px-2.5 py-1.5" style="background: var(--surface-dim); border: 1px solid var(--border);">Layer size <span class="txt-1 font-bold">{$modelInfo?.architecture?.d_model ?? '—'}</span></div>
-        <div class="rounded-lg px-2.5 py-1.5" style="background: var(--surface-dim); border: 1px solid var(--border);">Attention heads <span class="txt-1 font-bold">{$modelInfo?.architecture?.n_heads ?? '—'}</span></div>
-        <div class="rounded-lg px-2.5 py-1.5" style="background: var(--surface-dim); border: 1px solid var(--border);">Encoder layers <span class="txt-1 font-bold">{$modelInfo?.architecture?.n_layers ?? '—'}</span></div>
+        <div class="rounded-lg px-2.5 py-1.5" style="background: var(--surface-dim); border: 1px solid var(--border);">Layer size <span class="txt-1 font-bold">{$modelInfo?.architecture?.d_model ?? 'â€”'}</span></div>
+        <div class="rounded-lg px-2.5 py-1.5" style="background: var(--surface-dim); border: 1px solid var(--border);">Attention heads <span class="txt-1 font-bold">{$modelInfo?.architecture?.n_heads ?? 'â€”'}</span></div>
+        <div class="rounded-lg px-2.5 py-1.5" style="background: var(--surface-dim); border: 1px solid var(--border);">Encoder layers <span class="txt-1 font-bold">{$modelInfo?.architecture?.n_layers ?? 'â€”'}</span></div>
         <div class="rounded-lg px-2.5 py-1.5" style="background: var(--surface-dim); border: 1px solid var(--border);">Mode <span class="txt-1 font-bold">{$mode === 'demo' ? 'SIM' : 'LIVE'}</span></div>
       </div>
       <p class="mono mt-3 rounded-lg px-3 py-2 text-[10px] leading-relaxed"
          style="background: color-mix(in srgb, var(--ac-amber) 8%, transparent); border: 1px solid color-mix(in srgb, var(--ac-amber) 30%, transparent); color: var(--ac-amber);">
-        ⚠ Confidence reflects the current prediction strength — it is <b>not model accuracy</b>.
+        âš  Confidence reflects the current prediction strength â€” it is <b>not model accuracy</b>.
       </p>
     </Panel>
 
@@ -128,7 +128,7 @@
     {#if !current}
       <Panel title="Latest classification" accent="var(--ac-cyan)">
         <EmptyState icon="scan-eye" title="Waiting for the first inference"
-          desc="Inject a telemetry event above — the Transformer will classify it in real time and surface triggering features." />
+          desc="Inject a telemetry event above â€” the Transformer will classify it in real time and surface triggering features." />
       </Panel>
     {:else}
       {@const meta = ATTACK_META[current.prediction] || { hex: '#94a3b8', label: current.prediction }}
@@ -151,9 +151,9 @@
             </div>
 
             <div class="mono mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[11px]">
-              <span class="txt-3">Station <span class="font-bold txt-1">{current.raw_telemetry?.charging_station_id || '—'}</span></span>
-              <span class="txt-3">EV <span class="txt-2">{current.raw_telemetry?.ev_id || '—'}</span></span>
-              <span class="txt-3">OCPP <span class="txt-2">{current.raw_telemetry?.protocol_message_type || '—'}</span></span>
+              <span class="txt-3">Station <span class="font-bold txt-1">{current.raw_telemetry?.charging_station_id || 'â€”'}</span></span>
+              <span class="txt-3">EV <span class="txt-2">{current.raw_telemetry?.ev_id || 'â€”'}</span></span>
+              <span class="txt-3">OCPP <span class="txt-2">{current.raw_telemetry?.protocol_message_type || 'â€”'}</span></span>
               <span class="txt-3">Packets <span class="txt-2">{fmtNum(current.raw_telemetry?.network_packet_count)}</span></span>
               <span class="txt-3">RPS <span class="txt-2">{fmtNum(current.raw_telemetry?.request_frequency)}</span></span>
               <span class="txt-3">Latency <span class={(Number(current.raw_telemetry?.response_time) > 300) ? 'font-bold' : ''} style={(Number(current.raw_telemetry?.response_time) > 300) ? 'color: var(--ac-red)' : 'color: var(--text-2)'}>{fmtNum(current.raw_telemetry?.response_time)} ms</span></span>
@@ -206,7 +206,7 @@
 
       <!-- attention explainability + pipeline -->
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Panel title="Top triggering features" subtitle="Self-attention weights — [CLS] token → feature tokens" accent="var(--ac-purple)">
+        <Panel title="Top triggering features" subtitle="Self-attention weights â€” [CLS] token â†’ feature tokens" accent="var(--ac-purple)">
           <div class="flex flex-col gap-2.5">
             {#each topAttn as [f, w] (f)}
               <div>
@@ -235,15 +235,15 @@
                 <div class="min-w-0 flex-1">
                   <div class="mono text-[10.5px] font-bold txt-1">{s.name}</div>
                   <div class="mono truncate text-[9.5px] txt-3">
-                    {#if i === 0}{payload?.station_id ? `${payload.station_id} · ${payload.protocol || ''}` : s.sub}
-                    {:else if i === 1}{payload?.network_packets != null ? `${fmtNum(payload.network_packets)} pkt · ${fmtNum(payload.response_time_ms)} ms` : s.sub}
-                    {:else if i === 2}{payload ? '16 features extracted ✓' : s.sub}
-                    {:else if i === 3}{payload ? `${ATTACK_META[payload.prediction]?.short || payload.prediction} · ${payload.confidence}%` : s.sub}
-                    {:else if i === 4}{payload ? `ALERT ${payload.id} · ${payload.severity}` : (current?.prediction === 'NORMAL' ? 'No alert — nominal' : s.sub)}
+                    {#if i === 0}{payload?.station_id ? `${payload.station_id} Â· ${payload.protocol || ''}` : s.sub}
+                    {:else if i === 1}{payload?.network_packets != null ? `${fmtNum(payload.network_packets)} pkt Â· ${fmtNum(payload.response_time_ms)} ms` : s.sub}
+                    {:else if i === 2}{payload ? '16 features extracted âœ“' : s.sub}
+                    {:else if i === 3}{payload ? `${ATTACK_META[payload.prediction]?.short || payload.prediction} Â· ${payload.confidence}%` : s.sub}
+                    {:else if i === 4}{payload ? `ALERT ${payload.id} Â· ${payload.severity}` : (current?.prediction === 'NORMAL' ? 'No alert â€” nominal' : s.sub)}
                     {/if}
                   </div>
                 </div>
-                <span class="mono text-[9px] {i <= activeStage ? '' : 'opacity-40'}" style="color: var(--ac-cyan)">{i <= activeStage ? '✓' : '○'}</span>
+                <span class="mono text-[9px] {i <= activeStage ? '' : 'opacity-40'}" style="color: var(--ac-cyan)">{i <= activeStage ? 'âœ“' : 'â—‹'}</span>
               </div>
             {/each}
           </div>

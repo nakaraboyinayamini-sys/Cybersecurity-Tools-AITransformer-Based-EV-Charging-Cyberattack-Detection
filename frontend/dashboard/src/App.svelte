@@ -1,4 +1,4 @@
-<script>
+﻿<script>
   import { onMount } from 'svelte';
   import Sidebar from './components/Sidebar.svelte';
   import Topbar from './components/Topbar.svelte';
@@ -29,6 +29,7 @@
 <!-- Ambient backdrop -->
 <div class="ambient" aria-hidden="true">
   <div class="ambient-grid"></div>
+  <div class="ambient-trace"></div>
 </div>
 
 <div class="relative z-10 flex min-h-screen">
@@ -46,12 +47,12 @@
     {#if $mode === 'demo'}
       <div class="mode-banner">
         <span class="badge sev-medium">DEMO / SIMULATION</span>
-        <span>Backend not connected — all traffic, predictions and metrics shown are <b>synthetic</b> and must not be treated as live network data.</span>
+        <span>Backend not connected â€” all traffic, predictions and metrics shown are <b>synthetic</b> and must not be treated as live network data.</span>
       </div>
     {:else if $mode === 'connecting'}
       <div class="mode-banner" style="background: color-mix(in srgb, var(--ac-cyan) 8%, transparent); border-color: color-mix(in srgb, var(--ac-cyan) 24%, transparent); color: var(--ac-cyan);">
         <svg width="12" height="12" viewBox="0 0 24 24" class="spin"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="42 12" /></svg>
-        <span>Detecting FastAPI backend…</span>
+        <span>Detecting FastAPI backendâ€¦</span>
       </div>
     {/if}
 
@@ -75,10 +76,10 @@
     <footer class="flex flex-col items-center gap-1 border-t px-6 py-4 md:flex-row md:justify-between"
             style="border-color: var(--border);">
       <span class="mono text-[10px] uppercase tracking-wider txt-3">
-        EV Shield AI · Transformer-based EV charging cyberattack detection · Academic prototype
+        EV Shield AI Â· Transformer-based EV charging cyberattack detection Â· Academic prototype
       </span>
       <span class="mono text-[10px] txt-3">
-        Powered by FastAPI · PyTorch · Svelte
+        Powered by FastAPI Â· PyTorch Â· Svelte
       </span>
     </footer>
   </div>

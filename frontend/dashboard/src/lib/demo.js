@@ -13,12 +13,12 @@ export const LIVE_CLASSES = ['NORMAL', 'DoS ATTACK', 'DATA TAMPERING', 'UNAUTHOR
 export const DEMO_CLASSES = [...LIVE_CLASSES, 'FALSE CHARGING'];
 
 export const ATTACK_META = {
-  'NORMAL':                 { label: 'Normal Traffic',            short: 'NORMAL',   color: 'var(--ac-emerald)', hex: '#34d399' },
-  'DoS ATTACK':             { label: 'Denial of Service (DoS)',    short: 'DoS',      color: 'var(--ac-red)',     hex: '#fb5a6d' },
-  'DATA TAMPERING':         { label: 'Data Tampering',             short: 'TAMPER',   color: 'var(--ac-amber)',   hex: '#fbbf24' },
-  'UNAUTHORIZED ACCESS':    { label: 'Unauthorized Access',        short: 'UNAUTH',   color: 'var(--ac-orange)',  hex: '#fb923c' },
-  'FALSE CHARGING':         { label: 'False Charging Commands',    short: 'FALSE-CMDS', color: 'var(--ac-cyan)',  hex: '#22d3ee' },
-  'MALWARE ACTIVITY':       { label: 'Malware Activity',           short: 'MALWARE',  color: 'var(--ac-purple)',  hex: '#c084fc' }
+  'NORMAL':                 { label: 'Normal Traffic',            short: 'NORMAL',   color: 'var(--ac-emerald)', hex: '#0e7a5f' },
+  'DoS ATTACK':             { label: 'Denial of Service (DoS)',    short: 'DoS',      color: 'var(--ac-red)',     hex: '#d92d20' },
+  'DATA TAMPERING':         { label: 'Data Tampering',             short: 'TAMPER',   color: 'var(--ac-amber)',   hex: '#b45309' },
+  'UNAUTHORIZED ACCESS':    { label: 'Unauthorized Access',        short: 'UNAUTH',   color: 'var(--ac-orange)',  hex: '#c2410c' },
+  'FALSE CHARGING':         { label: 'False Charging Commands',    short: 'FALSE-CMDS', color: 'var(--ac-cyan)',  hex: '#2f6fd6' },
+  'MALWARE ACTIVITY':       { label: 'Malware Activity',           short: 'MALWARE',  color: 'var(--ac-purple)',  hex: '#6941c6' }
 };
 
 export const TAXONOMY = [

@@ -1,4 +1,4 @@
-<script>
+﻿<script>
   import { toasts } from '../lib/stores.js';
   import { fly } from 'svelte/transition';
   import Icon from './Icon.svelte';

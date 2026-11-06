@@ -1,4 +1,4 @@
-<script>
+﻿<script>
   import { onMount } from 'svelte';
   import Chart from 'chart.js/auto';
 
@@ -13,7 +13,7 @@
 
   // resolves a CSS custom property (--ac-*) into a concrete canvas color
   function resolve(varName) {
-    return getComputedStyle(document.documentElement).getPropertyValue(varName).trim() || '#22d3ee';
+    return getComputedStyle(document.documentElement).getPropertyValue(varName).trim() || '#0f62fe';
   }
 
   onMount(() => {

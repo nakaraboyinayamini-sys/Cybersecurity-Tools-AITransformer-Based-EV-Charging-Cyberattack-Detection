@@ -1,4 +1,4 @@
-<script>
+﻿<script>
   import { ICONS } from '../lib/icons.js';
 
   export let name = 'zap';

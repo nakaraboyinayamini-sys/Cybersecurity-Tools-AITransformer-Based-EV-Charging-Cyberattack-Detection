@@ -1,4 +1,4 @@
-<script>
+﻿<script>
   /** Severity / status badge. */
   export let sev = 'low';      // critical | high | medium | low | ok | info | violet
   export let label = '';

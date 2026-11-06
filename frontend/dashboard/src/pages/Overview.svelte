@@ -1,4 +1,4 @@
-<script>
+﻿<script>
   import PageHeader from '../components/PageHeader.svelte';
   import Panel from '../components/Panel.svelte';
   import KpiCard from '../components/KpiCard.svelte';
@@ -29,14 +29,14 @@
       {
         label: 'Requests / s',
         data: series.map((s) => Number(s.request_frequency) || 0),
-        borderColor: t.legend === '#9db0d3' ? '#22d3ee' : '#0891b2',
-        backgroundColor: t.legend === '#9db0d3' ? 'rgba(34,211,238,0.14)' : 'rgba(8,145,178,0.14)',
+        borderColor: $theme === 'dark' ? '#4da3ff' : '#0f62fe',
+        backgroundColor: $theme === 'dark' ? 'rgba(77,163,255,0.14)' : 'rgba(15,98,254,0.09)',
         borderWidth: 2, pointRadius: series.length > 30 ? 0 : 3, tension: 0.4, fill: true, yAxisID: 'y'
       },
       {
         label: 'Latency (ms)',
         data: series.map((s) => Number(s.response_time) || 0),
-        borderColor: t.legend === '#9db0d3' ? '#fb5a6d' : '#e11d48',
+        borderColor: $theme === 'dark' ? '#fb7185' : '#d92d20',
         backgroundColor: 'transparent',
         borderWidth: 2, pointRadius: 0, tension: 0.4, yAxisID: 'y1'
       }
@@ -126,14 +126,14 @@
 
 <!-- Row: traffic + attack distribution -->
 <div class="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-3">
-  <Panel title="Network telemetry — request frequency & latency"
-         subtitle="Last {series.length || 0} ingested telemetry events · {' '}{series[series.length - 1] ? fmtTime(series[series.length - 1].timestamp) : '—'}"
+  <Panel title="Network telemetry â€” request frequency & latency"
+         subtitle="Last {series.length || 0} ingested telemetry events Â· {' '}{series[series.length - 1] ? fmtTime(series[series.length - 1].timestamp) : 'â€”'}"
          accent="var(--ac-cyan)" eye>
     <div slot="right">
       <span class="chip"><span class="status-dot dot-cyan" style="width:6px;height:6px;"></span> stream</span>
     </div>
     {#if series.length === 0}
-      <EmptyState icon="chart-line" title="No telemetry yet" desc="Inject an event from Threat Detection — the live stream fills within seconds." />
+      <EmptyState icon="chart-line" title="No telemetry yet" desc="Inject an event from Threat Detection â€” the live stream fills within seconds." />
     {:else}
       <ChartCanvas type="line" data={trafficData} options={trafficOptions} height={252} />
     {/if}
@@ -202,8 +202,8 @@
                   on:click={() => navigate('alerts')}>
             <span class="status-dot {a.severity === 'CRITICAL' ? 'dot-red' : a.severity === 'HIGH' ? 'dot-amber' : 'dot-slate'}"></span>
             <span class="min-w-0 flex-1">
-              <span class="mono block truncate text-[11px] font-bold txt-1">{a.id} · {ATTACK_META[a.detected_attack_type]?.label || a.detected_attack_type}</span>
-              <span class="mono block truncate text-[10px] txt-3">{a.station_id} · {timeAgo(a.timestamp)}</span>
+              <span class="mono block truncate text-[11px] font-bold txt-1">{a.id} Â· {ATTACK_META[a.detected_attack_type]?.label || a.detected_attack_type}</span>
+              <span class="mono block truncate text-[10px] txt-3">{a.station_id} Â· {timeAgo(a.timestamp)}</span>
             </span>
             <span class="num text-[12px]" style="color: var(--ac-emerald)">{Number(a.confidence_score ?? a.confidence).toFixed(0)}%</span>
           </button>
@@ -223,7 +223,7 @@
                   on:click={() => navigate('stations')}>
             <span class="status-dot {st.status === 'UNDER_ATTACK' ? 'dot-red' : st.status === 'SUSPICIOUS' ? 'dot-amber' : 'dot-emerald'}"></span>
             <span class="mono w-[68px] flex-none text-[11px] font-bold txt-1">{st.id}</span>
-            <span class="min-w-0 flex-1 truncate text-[10.5px] txt-3">{(st.name || '').split('—')[0]}</span>
+            <span class="min-w-0 flex-1 truncate text-[10.5px] txt-3">{(st.name || '').split('â€”')[0]}</span>
             <span class="mono flex-none text-[10.5px]" style="color: var(--ac-cyan)">{Number(st.current_power || 0).toFixed(0)} kW</span>
           </button>
         {/each}
@@ -236,6 +236,6 @@
 <div class="mono mt-4 flex items-center justify-center gap-2 text-[10px] txt-3">
   <Icon name="info" size={12} />
   {$mode === 'demo'
-    ? 'DEMO MODE — dashboards render synthetic data for demonstration purposes.'
-    : 'LIVE MODE — values aggregate in real time from the FastAPI telemetry pipeline.'}
+    ? 'DEMO MODE â€” dashboards render synthetic data for demonstration purposes.'
+    : 'LIVE MODE â€” values aggregate in real time from the FastAPI telemetry pipeline.'}
 </div>

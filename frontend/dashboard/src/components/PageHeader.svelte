@@ -1,4 +1,4 @@
-<script>
+﻿<script>
   import { fly } from 'svelte/transition';
   export let title = '';
   export let subtitle = '';

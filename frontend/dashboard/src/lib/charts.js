@@ -3,26 +3,26 @@
 export function chartTheme(dark) {
   return dark
     ? {
-        grid: 'rgba(148, 169, 207, 0.08)',
-        tick: '#5e7094',
-        legend: '#9db0d3',
-        line: 'rgba(148,169,207,0.2)',
-        tooltipBg: 'rgba(10, 17, 34, 0.94)',
-        tooltipBorder: 'rgba(96,136,220,0.3)',
-        title: '#e7eefb'
+        grid: 'rgba(148, 184, 237, 0.085)',
+        tick: '#6d7f9f',
+        legend: '#a8b8d8',
+        line: 'rgba(148,184,237,0.16)',
+        tooltipBg: 'rgba(17, 26, 44, 0.96)',
+        tooltipBorder: 'rgba(148,184,237,0.28)',
+        title: '#dfe7f6'
       }
     : {
-        grid: 'rgba(15, 23, 42, 0.07)',
-        tick: '#94a3b8',
-        legend: '#45566f',
-        line: 'rgba(15,23,42,0.12)',
-        tooltipBg: 'rgba(255, 255, 255, 0.97)',
-        tooltipBorder: 'rgba(15,23,42,0.14)',
-        title: '#0f1c33'
+        grid: 'rgba(14, 30, 51, 0.075)',
+        tick: '#66788f',
+        legend: '#3b4c64',
+        line: 'rgba(14,30,51,0.14)',
+        tooltipBg: 'rgba(255, 255, 255, 0.98)',
+        tooltipBorder: 'rgba(14,30,51,0.15)',
+        title: '#0e1e33'
       };
 }
 
-export const FONT = "'JetBrains Mono', monospace";
+export const FONT = "'IBM Plex Mono', monospace";
 
 export function baseOptions(t, extra = {}) {
   return {

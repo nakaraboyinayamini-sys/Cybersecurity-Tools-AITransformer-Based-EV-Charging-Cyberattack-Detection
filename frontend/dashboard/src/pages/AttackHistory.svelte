@@ -1,4 +1,4 @@
-<script>
+﻿<script>
   import PageHeader from '../components/PageHeader.svelte';
   import Panel from '../components/Panel.svelte';
   import Badge from '../components/Badge.svelte';
@@ -27,7 +27,7 @@
     return isNaN(d) ? null : d.getTime();
   }
 
-  /* Filtered incident set (oldest → newest) */
+  /* Filtered incident set (oldest â†’ newest) */
   $: filtered = $alerts
     .map((a) => ({ ...a, tsMs: tsOf(a) }))
     .filter((a) => a.tsMs !== null && (range.ms === Infinity || Date.now() - a.tsMs <= range.ms))
@@ -115,7 +115,7 @@
 
   /* ---------------- source IP analysis ----------------
      The detection backend does NOT attribute source IPs to alerts.
-     In LIVE mode we show '—' instead of inventing values.
+     In LIVE mode we show 'â€”' instead of inventing values.
      In DEMO mode, deterministically synthesized IPs are shown and labelled. */
   function srcIpOf(a) {
     if ($mode === 'demo') {
@@ -124,7 +124,7 @@
       for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 9973;
       return `203.0.113.${(h % 240) + 2}`;
     }
-    return '—';
+    return 'â€”';
   }
   $: sourceRows = (() => {
     const map = {};
@@ -157,11 +157,11 @@
       { label: 'Source IP (attribution)', get: (a) => srcIpOf(a) }
     ];
     downloadFile('evshield_attack_history.csv', toCsv([...filtered].reverse(), headers));
-    pushToast('info', 'Export ready', `attack_history.csv — ${filtered.length} rows for ${range.label.toLowerCase()}.`);
+    pushToast('info', 'Export ready', `attack_history.csv â€” ${filtered.length} rows for ${range.label.toLowerCase()}.`);
   }
 </script>
 
-<PageHeader subtitle="Historical intrusion analytics across the alert feed · filterable & exportable">
+<PageHeader subtitle="Historical intrusion analytics across the alert feed Â· filterable & exportable">
   <button class="btn btn-ghost btn-xs" on:click={exportCsv}><Icon name="download" size={12} /> Export CSV</button>
   {#if $mode === 'demo'}<span class="badge sev-medium">Synthetic feed</span>{:else}<span class="badge sev-ok">Backend alert history</span>{/if}
 </PageHeader>
@@ -198,18 +198,18 @@
     <div class="panel p-4">
       <div class="section-label mb-1">Peak interval</div>
       <div class="num text-2xl txt-1 truncate" title={peak?.label}>{peak?.value}</div>
-      <div class="mono mt-1 text-[9.5px] txt-3">max per bucket · {peak?.label}</div>
+      <div class="mono mt-1 text-[9.5px] txt-3">max per bucket Â· {peak?.label}</div>
     </div>
     <div class="panel p-4">
       <div class="section-label mb-1">Most-hit station</div>
-      <div class="num text-2xl txt-1 truncate">{stationRows[0]?.id || '—'}</div>
+      <div class="num text-2xl txt-1 truncate">{stationRows[0]?.id || 'â€”'}</div>
       <div class="mono mt-1 text-[9.5px] txt-3">{stationRows[0]?.count || 0} detections</div>
     </div>
   </div>
 
   <!-- charts -->
   <div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
-    <Panel title="Attack frequency over time" subtitle={`Bucketed by ${range.bucket} · stacked per attack class`} accent="var(--ac-cyan)" eye class="xl:col-span-2">
+    <Panel title="Attack frequency over time" subtitle={`Bucketed by ${range.bucket} Â· stacked per attack class`} accent="var(--ac-cyan)" eye class="xl:col-span-2">
       {#if freq}
         <ChartCanvas type="bar" data={freq} options={freqOpts} height={252} />
       {:else}
@@ -266,7 +266,7 @@
     </Panel>
 
     <Panel title="Source IP analysis"
-           subtitle={$mode === 'demo' ? 'SIMULATED attribution — deterministic demo values, not real network capture' : 'Not attributed by the backend — shown as —'}
+           subtitle={$mode === 'demo' ? 'SIMULATED attribution â€” deterministic demo values, not real network capture' : 'Not attributed by the backend â€” shown as â€”'}
            accent="var(--ac-violet)">
       {#if $mode === 'demo'}
         <div class="rounded-xl overflow-hidden" style="border: 1px solid var(--border);">
@@ -285,14 +285,14 @@
         </div>
         <p class="mono mt-2.5 flex items-start gap-1.5 text-[9.5px] txt-3">
           <Icon name="info" size={11} />
-          Demo IPs are derived deterministically from alert IDs for illustration — they are not measured network addresses.
+          Demo IPs are derived deterministically from alert IDs for illustration â€” they are not measured network addresses.
         </p>
       {:else}
         <div class="rounded-xl overflow-hidden" style="border: 1px solid var(--border);">
           <table class="tbl">
             <thead><tr><th>Source IP</th><th class="text-right">Incidents</th></tr></thead>
             <tbody>
-              <tr><td class="txt-1">—</td><td class="text-right txt-3">not attributed</td></tr>
+              <tr><td class="txt-1">â€”</td><td class="text-right txt-3">not attributed</td></tr>
             </tbody>
           </table>
         </div>
@@ -305,7 +305,7 @@
   </div>
 
   <!-- incident timeline -->
-  <Panel title="Security incident timeline" subtitle="Newest detections first · {filtered.length} in range" accent="var(--ac-blue)" eye>
+  <Panel title="Security incident timeline" subtitle="Newest detections first Â· {filtered.length} in range" accent="var(--ac-blue)" eye>
     <div class="relative pl-7" style="max-height: 420px; overflow-y: auto;">
       <div class="timeline-line"></div>
       {#each [...filtered].reverse().slice(0, 40) as a (a.id + a.tsMs)}

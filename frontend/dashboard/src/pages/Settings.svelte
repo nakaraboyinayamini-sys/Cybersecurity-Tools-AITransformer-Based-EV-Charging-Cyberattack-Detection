@@ -1,4 +1,4 @@
-<script>
+﻿<script>
   import PageHeader from '../components/PageHeader.svelte';
   import Panel from '../components/Panel.svelte';
   import Badge from '../components/Badge.svelte';
@@ -22,8 +22,8 @@
   async function testBackend() {
     testing = true;
     const r = await retestConnection();
-    if (r.ok) pushToast('ok', 'Backend online', 'LIVE mode active — REST + WebSocket streams engaged.');
-    else pushToast('medium', 'Backend unreachable', `${r.reason || 'No response'} — DEMO mode serving simulated data.`);
+    if (r.ok) pushToast('ok', 'Backend online', 'LIVE mode active â€” REST + WebSocket streams engaged.');
+    else pushToast('medium', 'Backend unreachable', `${r.reason || 'No response'} â€” DEMO mode serving simulated data.`);
     testing = false;
   }
 
@@ -34,9 +34,9 @@
   }
 
   $: healthRow = $backendInfo ? {
-    model: $backendInfo.model_loaded === true ? 'LOADED' : $backendInfo.model_loaded === false ? 'NOT LOADED' : '—',
-    db: $backendInfo.database || '—',
-    overall: $backendInfo.status || '—'
+    model: $backendInfo.model_loaded === true ? 'LOADED' : $backendInfo.model_loaded === false ? 'NOT LOADED' : 'â€”',
+    db: $backendInfo.database || 'â€”',
+    overall: $backendInfo.status || 'â€”'
   } : null;
 </script>
 
@@ -50,22 +50,22 @@
     <div class="section-label mb-2">Color theme</div>
     <div class="grid grid-cols-2 gap-2.5">
       <button class={`flex cursor-pointer items-center gap-3 rounded-xl p-3.5 text-left transition-all ${$theme === 'dark' ? '' : 'opacity-70'}`}
-              style={`border: 2px solid ${$theme === 'dark' ? 'var(--ac-cyan)' : 'var(--border)'}; background: #060b16;`}
+              style={`border: 2px solid ${$theme === 'dark' ? 'var(--ac-cyan)' : 'transparent'}; background: #111a2c;`}
               on:click={() => theme.set('dark')} aria-pressed={$theme === 'dark'}>
-        <Icon name="moon" size={18} />
+        <span style="color: #dfe7f6"><Icon name="moon" size={18} /></span>
         <div>
-          <div class="font-display text-[13px] font-bold" style="color: #e7eefb">Dark</div>
-          <div class="mono text-[9.5px]" style="color: #5e7094">SOC command center</div>
+          <div class="font-display text-[13px] font-bold" style="color: #dfe7f6">Dark</div>
+          <div class="mono text-[9.5px]" style="color: #6d7f9f">Operations center</div>
         </div>
         {#if $theme === 'dark'}<span class="status-dot dot-cyan ml-auto"></span>{/if}
       </button>
       <button class={`flex cursor-pointer items-center gap-3 rounded-xl p-3.5 text-left transition-all ${$theme === 'light' ? '' : 'opacity-70'}`}
-              style={`border: 2px solid ${$theme === 'light' ? 'var(--ac-blue)' : 'var(--border)'}; background: #f5f8fd;`}
+              style={`border: 2px solid ${$theme === 'light' ? 'var(--ac-cyan)' : 'transparent'}; background: #ffffff;`}
               on:click={() => theme.set('light')} aria-pressed={$theme === 'light'}>
-        <Icon name="sun" size={18} style="color: #0f1c33" />
+        <span style="color: #0e1e33"><Icon name="sun" size={18} /></span>
         <div>
-          <div class="font-display text-[13px] font-bold" style="color: #0f1c33">Light</div>
-          <div class="mono text-[9.5px]" style="color: #7d8ca3">Enterprise operations</div>
+          <div class="font-display text-[13px] font-bold" style="color: #0e1e33">Light</div>
+          <div class="mono text-[9.5px]" style="color: #66788f">Enterprise operations</div>
         </div>
         {#if $theme === 'light'}<span class="status-dot dot-cyan ml-auto"></span>{/if}
       </button>
@@ -73,8 +73,8 @@
 
     <div class="mt-4 flex items-center justify-between rounded-xl px-3.5 py-3" style="background: var(--surface-2); border: 1px solid var(--border);">
       <div>
-        <div class="font-display text-[12.5px] font-bold txt-1">Ambient aurora background</div>
-        <div class="text-[10.5px] txt-3">Animated gradient + blueprint grid behind the app shell</div>
+        <div class="font-display text-[12.5px] font-bold txt-1">Blueprint backdrop</div>
+        <div class="text-[10.5px] txt-3">Faint schematic dot-matrix behind the app shell</div>
       </div>
       <button class={`switch ${$settings.ambient !== false ? 'on' : ''}`} on:click={() => toggleSetting('ambient')}
               role="switch" aria-checked={$settings.ambient !== false} aria-label="Toggle ambient background"></button>
@@ -130,7 +130,7 @@
     <div class="flex flex-col gap-4" class:opacity-70={$mode !== 'demo'}>
       <div>
         <div class="mb-1.5 flex items-center justify-between">
-          <span class="section-label">Stream pace — ms per event</span>
+          <span class="section-label">Stream pace â€” ms per event</span>
           <span class="num text-[13px]" style="color: var(--ac-amber)">{$settings.demoSpeed} ms</span>
         </div>
         <input type="range" min="400" max="6000" step="100" value={$settings.demoSpeed}
@@ -140,7 +140,7 @@
       </div>
       <div>
         <div class="mb-1.5 flex items-center justify-between">
-          <span class="section-label">Synthetic attack rate — % of events</span>
+          <span class="section-label">Synthetic attack rate â€” % of events</span>
           <span class="num text-[13px]" style="color: var(--ac-amber)">{$settings.demoAttackRate}%</span>
         </div>
         <input type="range" min="0" max="60" step="1" value={$settings.demoAttackRate}
@@ -150,7 +150,7 @@
       </div>
       <p class="mono rounded-lg px-3 py-2 text-[9.5px] leading-relaxed"
          style="background: color-mix(in srgb, var(--ac-amber) 8%, transparent); border: 1px solid color-mix(in srgb, var(--ac-amber) 28%, transparent); color: var(--ac-amber);">
-        ⚠ These parameters shape the SIMULATION engine only — they never alter the backend, the model, or live data.
+        âš  These parameters shape the SIMULATION engine only â€” they never alter the backend, the model, or live data.
       </p>
     </div>
   </Panel>
@@ -158,7 +158,7 @@
   <!-- NOTIFICATIONS -->
   <Panel title="Notifications" subtitle="Real-time toasts for streaming detections" accent="var(--ac-cyan)">
     <div class="flex flex-col gap-2">
-      {#each [['toastCritical', 'Critical severities', 'Pulsing red toast on every CRITICAL detection'], ['toastHigh', 'High severities', 'Orange toast on HIGH detections'], ['toastMedium', 'Medium severities', 'Amber toast on MEDIUM detections — noisy in simulation']] as [key, label, desc] (key)}
+      {#each [['toastCritical', 'Critical severities', 'Pulsing red toast on every CRITICAL detection'], ['toastHigh', 'High severities', 'Orange toast on HIGH detections'], ['toastMedium', 'Medium severities', 'Amber toast on MEDIUM detections â€” noisy in simulation']] as [key, label, desc] (key)}
         <div class="flex items-center justify-between rounded-xl px-3.5 py-3" style="background: var(--surface-2); border: 1px solid var(--border);">
           <div class="min-w-0">
             <div class="font-display text-[12.5px] font-bold txt-1">{label}</div>
@@ -173,7 +173,7 @@
   </Panel>
 
   <!-- MITIGATION -->
-  <Panel title="Mitigation endpoint" subtitle="Authorized blocking backend — required for IP blocking" accent="var(--ac-red)">
+  <Panel title="Mitigation endpoint" subtitle="Authorized blocking backend â€” required for IP blocking" accent="var(--ac-red)">
     <div class="flex flex-col gap-2.5">
       <div>
         <div class="section-label mb-1.5">Mitigation API URL</div>
@@ -198,24 +198,24 @@
   </Panel>
 
   <!-- ABOUT -->
-  <Panel title="About this system" subtitle="EV Shield AI — Transformer-based EV charging cyberattack detection" accent="var(--ac-blue)">
+  <Panel title="About this system" subtitle="EV Shield AI â€” Transformer-based EV charging cyberattack detection" accent="var(--ac-blue)">
     <div class="mono flex flex-col gap-2 text-[10.5px]">
       <div class="rounded-xl p-3.5" style="background: var(--surface-dim); border: 1px solid var(--border);">
         <div class="section-label mb-2">Stack</div>
         <div class="grid grid-cols-2 gap-x-4 gap-y-1 txt-2">
-          <span>UI layer</span><b class="txt-1">Svelte 5 · Vite 6 · Tailwind 4</b>
+          <span>UI layer</span><b class="txt-1">Svelte 5 Â· Vite 6 Â· Tailwind 4</b>
           <span>Charts</span><b class="txt-1">Chart.js 4 (theme-aware)</b>
           <span>Backend</span><b class="txt-1">FastAPI + PyTorch Transformer</b>
           <span>Detection classes</span><b class="txt-1">4 attack types (backend)</b>
-          <span>Version</span><b class="txt-1">1.0.0 · dashboard build</b>
+          <span>Version</span><b class="txt-1">1.0.0 Â· dashboard build</b>
         </div>
       </div>
       <div class="rounded-xl p-3.5" style="background: color-mix(in srgb, var(--ac-cyan) 6%, transparent); border: 1px solid color-mix(in srgb, var(--ac-cyan) 26%, transparent);">
         <div class="section-label mb-1.5">Honesty policy</div>
         <p class="leading-relaxed txt-2">
           Confidence scores shown are prediction strengths, not model accuracy. In DEMO mode every value on screen is synthetic;
-          blocked-connection counts and source-IP attribution render as “—” in live mode unless a mitigation backend provides them.
-          Model comparisons never invent baseline (SVM/LSTM/CNN) numbers — unbenchmarked rows are explicitly marked.
+          blocked-connection counts and source-IP attribution render as â€œâ€”â€ in live mode unless a mitigation backend provides them.
+          Model comparisons never invent baseline (SVM/LSTM/CNN) numbers â€” unbenchmarked rows are explicitly marked.
         </p>
       </div>
       {#if $backendInfo?.evaluation_disclosure}

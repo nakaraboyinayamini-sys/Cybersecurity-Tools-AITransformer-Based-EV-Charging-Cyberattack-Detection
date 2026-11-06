@@ -1,4 +1,4 @@
-<script>
+﻿<script>
   import { tweened } from 'svelte/motion';
   import { cubicOut } from 'svelte/easing';
   import Icon from './Icon.svelte';
@@ -15,7 +15,7 @@
 
   const n = tweened(0, { duration: 850, easing: cubicOut });
   $: n.set(Number.isFinite(value) ? value : 0);
-  $: shown = unavailable ? '—' : Number.isInteger(value) ? $n.toFixed(0) : $n.toFixed(1);
+  $: shown = unavailable ? 'â€”' : Number.isInteger(value) ? $n.toFixed(0) : $n.toFixed(1);
 </script>
 
 <div class="panel panel-hover panel-accent kpi-card p-4" style={`--pc: var(--ac-${colorVar});`}>

@@ -1,4 +1,4 @@
-<script>
+﻿<script>
   import { fade } from 'svelte/transition';
   import Icon from './Icon.svelte';
 

@@ -1,4 +1,4 @@
-<script>
+﻿<script>
   import PageHeader from '../components/PageHeader.svelte';
   import Panel from '../components/Panel.svelte';
   import Icon from '../components/Icon.svelte';
@@ -35,7 +35,7 @@
             detected_attack_type: st.last_attack_type || 'DoS ATTACK',
             confidence_score: 92 + Math.round(Math.random() * 7),
             severity: st.status === 'UNDER_ATTACK' ? 'CRITICAL' : 'HIGH',
-            triggered_features: 'Traffic intensity 6.4 · integrity 0.62 · RPS 210 req/s',
+            triggered_features: 'Traffic intensity 6.4 Â· integrity 0.62 Â· RPS 210 req/s',
             recommended_response: 'Isolate segment & rotate credentials.',
             timestamp: new Date().toISOString().slice(0, 19)
           }] : [];
@@ -81,7 +81,7 @@
 
 <div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
   <!-- topology -->
-  <Panel title="Network topology" subtitle="Abstract grid — CSMS core & charging terminals" accent="var(--ac-violet)">
+  <Panel title="Network topology" subtitle="Abstract grid â€” CSMS core & charging terminals" accent="var(--ac-violet)">
     <div class="relative aspect-[4/3] w-full select-none">
       <svg class="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
         {#each stations as st (st.id)}
@@ -131,7 +131,7 @@
               <div class="min-w-0">
                 <span class="mono text-[10px] font-bold" style="color: var(--ac-cyan)">{st.id}</span>
                 <div class="font-display truncate text-[13.5px] font-bold txt-1">{st.name}</div>
-                <div class="mono flex items-center gap-1 text-[9.5px] txt-3"><Icon name="map-pin" size={9} /> {st.location || (st.name || '').split('—').pop()}</div>
+                <div class="mono flex items-center gap-1 text-[9.5px] txt-3"><Icon name="map-pin" size={9} /> {st.location || (st.name || '').split('â€”').pop()}</div>
               </div>
               <span class={`status-dot ${st.status === 'UNDER_ATTACK' ? 'dot-red' : st.status === 'SUSPICIOUS' ? 'dot-amber' : 'dot-emerald'}`}></span>
             </div>
@@ -192,8 +192,8 @@
           <div class="mono grid grid-cols-2 gap-2.5 text-[10px] stagger">
             {#each [['Type', selected.type], ['Max power', `${selected.max_power} kW`],
                     ['Voltage', `${Number(selected.current_voltage || 0).toFixed(1)} V`], ['Current', `${Number(selected.current_current || 0).toFixed(1)} A`],
-                    ['Power draw', `${Number(selected.current_power || 0).toFixed(1)} kW`], ['Sessions', String(selected.active_sessions ?? '—')],
-                    ['Energy total', `${Number(selected.total_energy_kwh || 0).toFixed(0)} kWh`], ['Packets', String(selected.network_packet_count ?? '—')]] as [k, v] (k)}
+                    ['Power draw', `${Number(selected.current_power || 0).toFixed(1)} kW`], ['Sessions', String(selected.active_sessions ?? 'â€”')],
+                    ['Energy total', `${Number(selected.total_energy_kwh || 0).toFixed(0)} kWh`], ['Packets', String(selected.network_packet_count ?? 'â€”')]] as [k, v] (k)}
               <div class="rounded-xl px-3 py-2.5" style="background: var(--surface-dim); border: 1px solid var(--border);">
                 <div class="txt-3 uppercase tracking-wider text-[9px]">{k}</div>
                 <div class="mt-0.5 font-bold txt-1">{v}</div>
@@ -207,7 +207,7 @@
             <div class="flex flex-wrap gap-2">
               {#each [['DoS ATTACK', 'btn-danger'], ['DATA TAMPERING', 'btn-soft'], ['UNAUTHORIZED ACCESS', 'btn-soft'], ['MALWARE ACTIVITY', 'btn-ghost']] as [atk, style] (atk)}
                 <button class={`btn btn-xs ${style}`} on:click={async () => {
-                  pushToast('info', 'Injection queued', `${atk} → ${selected.id}`);
+                  pushToast('info', 'Injection queued', `${atk} â†’ ${selected.id}`);
                   await injectAttack(atk, selected.id);
                 }}>
                   <Icon name="zap" size={10} /> {ATTACK_META[atk]?.short || atk}
@@ -226,11 +226,11 @@
                 {#each detailData.alerts as a (a.id)}
                   <div class="rounded-xl p-3" style={`background: color-mix(in srgb, var(--ac-red) 7%, transparent); border: 1px solid color-mix(in srgb, var(--ac-red) 30%, transparent);`}>
                     <div class="flex items-center justify-between gap-2">
-                      <span class="mono text-[11px] font-bold" style="color: var(--ac-red)">{a.id} · {ATTACK_META[a.detected_attack_type]?.short || a.detected_attack_type}</span>
+                      <span class="mono text-[11px] font-bold" style="color: var(--ac-red)">{a.id} Â· {ATTACK_META[a.detected_attack_type]?.short || a.detected_attack_type}</span>
                       <span class="num text-[11px]" style="color: var(--ac-emerald)">{Number(a.confidence_score ?? a.confidence).toFixed(0)}%</span>
                     </div>
                     <div class="mono mt-1 text-[10px] txt-2">{a.triggered_features}</div>
-                    <div class="mono mt-0.5 text-[9.5px] txt-3">{fmtTime(a.timestamp)} · {a.severity}</div>
+                    <div class="mono mt-0.5 text-[9.5px] txt-3">{fmtTime(a.timestamp)} Â· {a.severity}</div>
                   </div>
                 {/each}
               </div>

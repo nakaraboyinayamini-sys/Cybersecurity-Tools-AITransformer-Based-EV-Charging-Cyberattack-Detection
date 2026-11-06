@@ -17,6 +17,22 @@ once `dist/` exists.
 | Charts    | Chart.js 4 (theme-aware, re-rendered on theme switch) |
 | Icons     | Inline Lucide path data (`src/lib/icons.js`) — no icon runtime |
 
+## Design system
+
+Enterprise-clean, **light-first** (dual theme; dark available in Settings):
+
+- **Type:** IBM Plex Sans (UI) / IBM Plex Mono (data, labels, identifiers), loaded
+  via `@fontsource` — fully offline-capable, no CDN dependency.
+- **One brand accent:** carbon blue `#0f62fe`; every other hue is reserved for
+  status semantics (success/warning/critical) or categorical chart series
+  (attack classes) — never decoration.
+- **Light-first palette:** cool paper canvas → white cards → blue accent; faint
+  blueprint dot-matrix backdrop; hairline borders; layered soft shadows.
+- **Four text levels:** ink → supporting → metadata → disabled; tabular
+  numerals (`font-variant-numeric: tabular-nums`) in all data views.
+- `.interface-design/system.md` records the tokens, elevation strategy,
+  hierarchy and component decisions for future sessions.
+
 ## Run
 
 ### Development

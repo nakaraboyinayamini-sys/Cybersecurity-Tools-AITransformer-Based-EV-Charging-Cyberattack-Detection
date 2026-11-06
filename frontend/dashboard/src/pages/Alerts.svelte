@@ -1,4 +1,4 @@
-<script>
+﻿<script>
   import PageHeader from '../components/PageHeader.svelte';
   import Panel from '../components/Panel.svelte';
   import Badge from '../components/Badge.svelte';
@@ -43,11 +43,11 @@
 
   function act(a, status, note = '') {
     setAlertStatus(a.id, status, note);
-    pushToast(status === 'RESOLVED' ? 'ok' : 'info', `Alert ${a.id} → ${status}`, note || 'Workflow state updated (local session view).');
+    pushToast(status === 'RESOLVED' ? 'ok' : 'info', `Alert ${a.id} â†’ ${status}`, note || 'Workflow state updated (local session view).');
   }
 
   function blockIpTitle(s) {
-    return s.mitigationUrl ? 'Send block request to mitigation backend' : 'Requires authorized mitigation backend (Settings → Mitigation)';
+    return s.mitigationUrl ? 'Send block request to mitigation backend' : 'Requires authorized mitigation backend (Settings â†’ Mitigation)';
   }
 
   async function attemptBlock(a) {
@@ -112,7 +112,7 @@
 
 <!-- filters -->
 <div class="panel mt-3 grid grid-cols-1 gap-2.5 p-3 md:grid-cols-3">
-  <input class="input" placeholder="Search ID, type, features…" bind:value={query} />
+  <input class="input" placeholder="Search ID, type, featuresâ€¦" bind:value={query} />
   <select class="select" bind:value={stationFilter}>
     <option value="ALL">All stations</option>
     {#each stationsEnv as st (st)}<option value={st}>{st}</option>{/each}
@@ -129,7 +129,7 @@
 <div class="panel mt-4 overflow-hidden">
   {#if rows.length === 0}
     <EmptyState icon="shield-check" title="No alerts match these filters"
-      desc={counts.all === 0 ? 'No intrusion alerts recorded yet — the network is quiet.' : 'Adjust the severity/status filters or search text.'} />
+      desc={counts.all === 0 ? 'No intrusion alerts recorded yet â€” the network is quiet.' : 'Adjust the severity/status filters or search text.'} />
   {:else}
     <div class="max-h-[600px] overflow-auto">
       <table class="tbl">
@@ -161,7 +161,7 @@
                     <button class="btn btn-icon btn-soft" title={blockIpTitle($settings) } on:click={() => attemptBlock(a)} disabled={!$settings.mitigationUrl} style={!$settings.mitigationUrl ? 'opacity: 0.5;' : ''}>
                       <Icon name="ban" size={13} />
                     </button>
-                    <span class="tip">{$settings.mitigationUrl ? 'Send block request to mitigation backend' : 'Requires authorized mitigation backend (Settings → Mitigation)'}</span>
+                    <span class="tip">{$settings.mitigationUrl ? 'Send block request to mitigation backend' : 'Requires authorized mitigation backend (Settings â†’ Mitigation)'}</span>
                   </span>
                 </div>
               </td>
@@ -171,7 +171,7 @@
       </table>
     </div>
     <div class="mono flex items-center justify-between border-t px-4 py-2 text-[9.5px] txt-3" style="border-color: var(--border);">
-      <span>{rows.length} alerts shown · {$mode === 'demo' ? 'synthetic dataset' : 'live backend alert feed'}</span>
+      <span>{rows.length} alerts shown Â· {$mode === 'demo' ? 'synthetic dataset' : 'live backend alert feed'}</span>
       <span>source IP attribution is generated statements only in demo mode</span>
     </div>
   {/if}
@@ -179,7 +179,7 @@
 
 <!-- detail modal -->
 {#if detail}
-  <Modal title="Alert {detail.id} — {ATTACK_META[detail.detected_attack_type]?.label || detail.detected_attack_type}" width="max-w-3xl" onClose={() => (detail = null)}>
+  <Modal title="Alert {detail.id} â€” {ATTACK_META[detail.detected_attack_type]?.label || detail.detected_attack_type}" width="max-w-3xl" onClose={() => (detail = null)}>
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div class="flex flex-col gap-3">
         <div class="rounded-xl p-4" style={`background: color-mix(in srgb, ${ATTACK_META[detail.detected_attack_type]?.hex || '#94a3b8'} 9%, transparent); border: 1px solid color-mix(in srgb, ${ATTACK_META[detail.detected_attack_type]?.hex || '#94a3b8'} 36%, transparent);`}>
@@ -236,7 +236,7 @@
 
 <!-- incident history modal -->
 {#if historyOpen}
-  <Modal title="Incident history — local workflow audit trail" onClose={() => (historyOpen = false)}>
+  <Modal title="Incident history â€” local workflow audit trail" onClose={() => (historyOpen = false)}>
     {#if $incidentLog.length === 0}
       <EmptyState icon="clock" title="No workflow activity yet" desc="When you mark alerts as investigated or resolved, those transitions are logged here." />
     {:else}
@@ -245,7 +245,7 @@
         {#each $incidentLog as h (h.ts + h.id)}
           <div class="relative mb-3.5">
             <span class="absolute -left-[22.4px] top-1 z-10 h-2.5 w-2.5 rounded-full" style="background: {h.status === 'RESOLVED' ? 'var(--ac-emerald)' : 'var(--ac-cyan)'};"></span>
-            <span class="mono text-[11px] font-bold txt-1">{h.id} → {h.status}</span>
+            <span class="mono text-[11px] font-bold txt-1">{h.id} â†’ {h.status}</span>
             <span class="mono ml-2 text-[9.5px] txt-3">{fmtDateTime(h.ts)}</span>
             {#if h.note}<span class="mono block text-[10px] txt-3">{h.note}</span>{/if}
           </div>

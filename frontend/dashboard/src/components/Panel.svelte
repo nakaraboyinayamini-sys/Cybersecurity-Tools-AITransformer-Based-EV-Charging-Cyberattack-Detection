@@ -1,4 +1,4 @@
-<script>
+﻿<script>
   /** Glass panel with optional header/eyebrow accent line. */
   export let title = '';
   export let subtitle = '';
