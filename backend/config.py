@@ -111,3 +111,13 @@ SEVERITY_LEVELS = ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
 EVALUATION_DISCLOSURE = "Prototype evaluation on synthetic dataset"
 SYSTEM_MODE_LABEL = "Prototype / Simulated Data"
 
+# --- Enterprise Configuration (loaded from .env / environment) ---
+import os as _os
+
+ENVIRONMENT = _os.getenv("ENVIRONMENT", "development")
+SECRET_KEY = _os.getenv("SECRET_KEY", "dev-secret-key-change-in-production")
+ALGORITHM = _os.getenv("ALGORITHM", "HS256")
+ACCESS_TOKEN_EXPIRE_MINUTES = int(_os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
+CORS_ORIGINS = _os.getenv("CORS_ORIGINS", "*")
+DATABASE_URL = _os.getenv("DATABASE_URL", f"sqlite+aiosqlite:///{DB_PATH}")
+

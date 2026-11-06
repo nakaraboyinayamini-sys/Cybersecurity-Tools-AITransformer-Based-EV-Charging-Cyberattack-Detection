@@ -1,34 +1,19 @@
-# Python bytecode & cache
+# Node / builds
+node_modules/
+frontend/dashboard/dist/
+frontend/dist/
+
+# Python
 __pycache__/
-*.py[cod]
-*$py.class
-*.so
-
-# Environments
-.env
-.venv
-env/
+*.pyc
+.venv/
 venv/
-ENV/
+.pytest_cache/
 
-# Build & Distribution
-build/
-dist/
-*.egg-info/
+# Environment & secrets
+.env
+.env.local
 
-# Databases & Runtime Data
-*.db
+# Local data
+data/*.db
 *.sqlite3
-
-# Binaries & Executables
-cloudflared.exe
-*.exe
-
-# Logs
-*.log
-
-# IDE & OS files
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db

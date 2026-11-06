@@ -1,0 +1,22 @@
+{
+  "name": "ev-shield-ai",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "EV Shield AI — Transformer-based EV charging cyberattack detection SOC dashboard (Svelte + Vite + Tailwind)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^5.1.0",
+    "@tailwindcss/vite": "~4.3.4",
+    "svelte": "^5.28.0",
+    "tailwindcss": "~4.3.4",
+    "vite": "^6.3.5"
+  },
+  "dependencies": {
+    "chart.js": "^4.4.9"
+  }
+}

@@ -1,0 +1,142 @@
+# ============================================================================
+# NEXUS GUARD v2.0 — Docker Compose (Enterprise Stack)
+# ============================================================================
+version: "3.9"
+
+services:
+  # --- Application API ---
+  nexusguard-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nexusguard-api
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://nexusguard:nexusguard_password@db:5432/nexusguard
+      - REDIS_URL=redis://redis:6379/0
+      - ENVIRONMENT=production
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - nexusguard-net
+
+  # --- PostgreSQL (Production Database) ---
+  db:
+    image: postgres:15-alpine
+    container_name: nexusguard-db
+    environment:
+      POSTGRES_USER: nexusguard
+      POSTGRES_PASSWORD: nexusguard_password
+      POSTGRES_DB: nexusguard
+    volumes:
+      - nexusguard_db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexusguard -d nexusguard"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - nexusguard-net
+
+  # --- Redis (Caching, Rate Limiting, Sessions) ---
+  redis:
+    image: redis:7-alpine
+    container_name: nexusguard-redis
+    command: redis-server --appendonly yes
+    volumes:
+      - nexusguard_redis_data:/data
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - nexusguard-net
+
+  # --- Kafka / Redpanda (Telemetry Streaming) ---
+  kafka:
+    image: docker.redpanda.com/vectorized/redpanda:latest
+    container_name: nexusguard-kafka
+    command:
+      - redpanda start
+      - --smp 1
+      - --memory 1G
+      - --reserve-memory 256M
+      - --node-id 0
+      - --check=false
+    ports:
+      - "9092:9092"
+      - "9644:9644"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "rpk", "cluster", "health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - nexusguard-net
+
+  # --- MinIO (S3-compatible model artifact storage) ---
+  minio:
+    image: minio/minio:latest
+    container_name: nexusguard-minio
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    command: server /data --console-address ":9001"
+    volumes:
+      - nexusguard_minio_data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - nexusguard-net
+
+  # --- Jaeger (Distributed Tracing) ---
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: nexusguard-jaeger
+    environment:
+      - COLLECTOR_ZIPKIN_HOST_PORT=:9411
+    ports:
+      - "16686:16686"
+      - "14268:14268"
+      - "9411:9411"
+      - "4317:4317"
+    restart: unless-stopped
+    networks:
+      - nexusguard-net
+
+networks:
+  nexusguard-net:
+    driver: bridge
+
+volumes:
+  nexusguard_db_data:
+  nexusguard_redis_data:
+  nexusguard_minio_data:
