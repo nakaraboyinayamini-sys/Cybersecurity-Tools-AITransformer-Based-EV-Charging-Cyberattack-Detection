@@ -240,8 +240,8 @@ async def lifespan(app: FastAPI):
     pipeline.ensure_ready()
     print("[Startup] AI Transformer Inference Engine is ONLINE.")
 
-    # 4. Start Kafka/Redpanda streaming consumer (if enabled)
-    enable_realtime = os.getenv("ENABLE_REALTIME_WS", "true").lower() == "true"
+    # 4. Start Kafka/Redpanda streaming consumer (optional, disabled by default)
+    enable_realtime = os.getenv("ENABLE_REALTIME_WS", "false").lower() == "true"
     consumer = get_stream_consumer()
 
     async def _on_alert(alert: dict):
@@ -257,6 +257,10 @@ async def lifespan(app: FastAPI):
             print("[Startup] Kafka/Redpanda streaming consumer is ONLINE.")
         except Exception as e:
             print(f"[Startup] Kafka consumer failed to start (streaming disabled): {e}")
+            print("[Startup] Hint: Set KAFKA_BOOTSTRAP_SERVERS to your broker, or run with ENABLE_REALTIME_WS=false.")
+    else:
+        print("[Startup] Kafka/Redpanda streaming consumer is OFF (ENABLE_REALTIME_WS=false).")
+        print("[Startup] Set ENABLE_REALTIME_WS=true and KAFKA_BOOTSTRAP_SERVERS to enable real-time alert streaming.")
 
     yield
 
@@ -311,13 +315,6 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
-# --- EV Shield AI dashboard (Svelte + Vite build) ---
-# Served at "/" once frontend/dashboard has been built (dist/ exists);
-# the legacy template SPA remains reachable and is used as a fallback.
-DASHBOARD_DIST = PROJECT_ROOT / "frontend" / "dashboard" / "dist"
-if (DASHBOARD_DIST / "assets").exists():
-    app.mount("/assets", StaticFiles(directory=str(DASHBOARD_DIST / "assets")), name="dashboard_assets")
-
 # --- API Routers ---
 app.include_router(telemetry.router)
 app.include_router(stations.router)
@@ -332,14 +329,7 @@ app.include_router(analytics.router)
 # ---------------------------------------------------------------------------
 @app.get("/", response_class=HTMLResponse)
 async def serve_index(request: Request):
-    """Serve the EV Shield AI dashboard (built Svelte SPA) when available;
-    otherwise fall back to the legacy template dashboard."""
-    if DASHBOARD_DIST.exists():
-        index_file = DASHBOARD_DIST / "index.html"
-        return HTMLResponse(
-            content=index_file.read_text(encoding="utf-8"),
-            headers={"Cache-Control": "no-store"},
-        )
+    """Serve NEXUS GUARD v2.0 TypeScript React dashboard."""
     api_url = os.getenv("API_URL", "").strip()
     return templates.TemplateResponse(
         request=request,

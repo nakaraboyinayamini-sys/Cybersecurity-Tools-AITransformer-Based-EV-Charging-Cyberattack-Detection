@@ -6,6 +6,15 @@ Transformer-Based EV Charging Cyber Attack Detection Prototype
 import os
 from pathlib import Path
 
+# Load .env into environment (before reading any os.getenv below)
+try:
+    from dotenv import load_dotenv
+    _env_file = Path(__file__).resolve().parent.parent / ".env"
+    if _env_file.exists():
+        load_dotenv(_env_file)
+except Exception:
+    pass
+
 # Paths
 BACKEND_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = BACKEND_DIR.parent
