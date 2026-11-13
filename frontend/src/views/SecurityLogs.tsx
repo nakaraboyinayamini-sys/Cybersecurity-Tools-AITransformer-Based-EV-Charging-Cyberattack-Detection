@@ -5,9 +5,10 @@
 
 import { useState } from "react";
 import { Badge, Skeleton, PremiumButton, EmptyPlaceholder, ErrorState } from "../components";
-import { useLogs, useClearLogs } from "../api";
-import { SEVERITY_BADGES } from "../types";
+import { useLogs, useClearLogs, useExplainDetection } from "../api";
+import { SEVERITY_BADGES, SecurityLog } from "../types";
 import { fmtTime } from "../utils";
+import { Sparkles, X } from "lucide-react";
 
 interface SecurityLogsProps {
   stations: any[];
@@ -32,6 +33,11 @@ export function SecurityLogs({ stations }: SecurityLogsProps) {
     stationFilter !== "ALL" ? stationFilter : undefined
   );
   const clearMutation = useClearLogs();
+  const explainMutation = useExplainDetection();
+  const [aiTarget, setAiTarget] = useState<SecurityLog | null>(null);
+  const [aiText, setAiText] = useState<string>("");
+  const [aiModel, setAiModel] = useState<string>("");
+  const [aiError, setAiError] = useState<string | null>(null);
 
   const handleClearLogs = async () => {
     if (!confirm("Are you sure you want to clear all security logs?")) return;
@@ -41,6 +47,29 @@ export function SecurityLogs({ stations }: SecurityLogsProps) {
     } catch (err) {
       console.error("Clear logs error:", err);
       setClearError("Couldn't clear the logs — the API rejected the request.");
+    }
+  };
+
+  const handleExplain = async (row: SecurityLog) => {
+    setAiTarget(row);
+    setAiText("");
+    setAiModel("");
+    setAiError(null);
+    try {
+      const res = await explainMutation.mutateAsync({
+        station_id: row.station_id,
+        prediction: row.prediction,
+        severity: row.severity,
+        confidence: row.confidence,
+        status: row.status,
+        details: row.details,
+        event_type: row.event_type,
+        timestamp: row.timestamp,
+      });
+      setAiText(res.explanation || "No explanation returned.");
+      setAiModel(res.model || "");
+    } catch (e: any) {
+      setAiError(e?.message || "Failed to generate AI explanation.");
     }
   };
 
@@ -147,16 +176,17 @@ export function SecurityLogs({ stations }: SecurityLogsProps) {
                 <th>Confidence</th>
                 <th>Severity</th>
                 <th>Details</th>
+                <th>AI</th>
               </tr>
             </thead>
             <tbody>
               {logsLoading ? (
                 Array.from({ length: 5 }).map((_, i) => (
-                  <tr key={i}><td colSpan={7}><Skeleton variant="row" /></td></tr>
+                  <tr key={i}><td colSpan={8}><Skeleton variant="row" /></td></tr>
                 ))
               ) : logs?.length === 0 ? (
                 <tr>
-                  <td colSpan={7}>
+                  <td colSpan={8}>
                     <EmptyPlaceholder
                       title="No log events found"
                       subtitle="Try adjusting the search or filter criteria, or run a simulation to generate events."
@@ -181,6 +211,19 @@ export function SecurityLogs({ stations }: SecurityLogsProps) {
                     <td className="max-w-xs truncate text-[var(--text-2)]" title={row.details ?? undefined}>
                       {row.details}
                     </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="btn-premium btn-ghost btn-sm"
+                        onClick={() => handleExplain(row)}
+                        disabled={explainMutation.isPending && aiTarget?.id === row.id}
+                        aria-label={`Explain detection for log ${row.id} with AI`}
+                        title="Explain with AI (Groq)"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                        {explainMutation.isPending && aiTarget?.id === row.id ? "..." : "Explain"}
+                      </button>
+                    </td>
                   </tr>
                 ))
               )}
@@ -189,6 +232,43 @@ export function SecurityLogs({ stations }: SecurityLogsProps) {
         </div>
         )}
       </div>
+
+      {aiTarget && (
+        <div className="premium-card p-5 rounded-xl fade-in-up border-l-4" style={{ borderLeftColor: "var(--ac-indigo)" }}>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h3 className="font-display text-base font-bold text-[var(--text-1)] flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[var(--ac-indigo)]" />
+                AI Explanation {aiModel ? <span className="text-xs font-mono font-normal text-[var(--text-3)]">({aiModel})</span> : null}
+              </h3>
+              <p className="text-sm text-[var(--text-2)] mt-1">
+                {aiTarget.station_id} · {aiTarget.prediction} · {aiTarget.severity} · {aiTarget.confidence}%
+              </p>
+            </div>
+            <button
+              type="button"
+              className="btn-premium btn-ghost btn-sm"
+              onClick={() => { setAiTarget(null); setAiText(""); setAiError(null); setAiModel(""); }}
+              aria-label="Close AI explanation"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="mt-4">
+            {explainMutation.isPending && !aiText ? (
+              <Skeleton variant="text" className="h-24" />
+            ) : aiError ? (
+              <div className="p-3 rounded-lg bg-[var(--crit-bg)] border border-[var(--crit-bd)] text-sm text-[var(--crit-fg)]" role="alert">
+                {aiError}
+              </div>
+            ) : (
+              <div className="text-sm text-[var(--text-2)] whitespace-pre-wrap leading-relaxed bg-[var(--surface-3)] border border-[var(--border)] rounded-lg p-4">
+                {aiText}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

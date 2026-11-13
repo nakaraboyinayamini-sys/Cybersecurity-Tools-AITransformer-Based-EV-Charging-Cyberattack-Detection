@@ -40007,12 +40007,39 @@ var init_play = __esm({
   }
 });
 
+// node_modules/lucide-react/dist/esm/icons/sparkles.mjs
+var __iconData4, Sparkles;
+var init_sparkles = __esm({
+  "node_modules/lucide-react/dist/esm/icons/sparkles.mjs"() {
+    init_createLucideIcon();
+    __iconData4 = {
+      name: "sparkles",
+      size: 24,
+      node: [
+        [
+          "path",
+          {
+            d: "M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z",
+            key: "1s2grr"
+          }
+        ],
+        ["path", { d: "M20 2v4", key: "1rf3ol" }],
+        ["path", { d: "M22 4h-4", key: "gwowj6" }],
+        ["circle", { cx: "4", cy: "20", r: "2", key: "6kqj1y" }]
+      ],
+      aliases: ["stars"]
+    };
+    __iconData4.node;
+    Sparkles = createLucideIcon(__iconData4);
+  }
+});
+
 // node_modules/lucide-react/dist/esm/icons/sun.mjs
-var __iconData4, Sun;
+var __iconData5, Sun;
 var init_sun = __esm({
   "node_modules/lucide-react/dist/esm/icons/sun.mjs"() {
     init_createLucideIcon();
-    __iconData4 = {
+    __iconData5 = {
       name: "sun",
       size: 24,
       node: [
@@ -40027,8 +40054,26 @@ var init_sun = __esm({
         ["path", { d: "m19.07 4.93-1.41 1.41", key: "1shlcs" }]
       ]
     };
-    __iconData4.node;
-    Sun = createLucideIcon(__iconData4);
+    __iconData5.node;
+    Sun = createLucideIcon(__iconData5);
+  }
+});
+
+// node_modules/lucide-react/dist/esm/icons/x.mjs
+var __iconData6, X;
+var init_x = __esm({
+  "node_modules/lucide-react/dist/esm/icons/x.mjs"() {
+    init_createLucideIcon();
+    __iconData6 = {
+      name: "x",
+      size: 24,
+      node: [
+        ["path", { d: "M18 6 6 18", key: "1bl5f8" }],
+        ["path", { d: "m6 6 12 12", key: "d8bk6v" }]
+      ]
+    };
+    __iconData6.node;
+    X = createLucideIcon(__iconData6);
   }
 });
 
@@ -40036,10 +40081,12 @@ var init_sun = __esm({
 var init_lucide_react = __esm({
   "node_modules/lucide-react/dist/esm/lucide-react.mjs"() {
     "use strict";
+    init_sparkles();
     init_activity();
     init_moon();
     init_play();
     init_sun();
+    init_x();
   }
 });
 
@@ -55376,6 +55423,14 @@ function useUploadCSV() {
     }
   });
 }
+function useExplainDetection() {
+  return useMutation({
+    mutationFn: (context) => fetchJSON(`${API_BASE}/api/ai/explain`, {
+      method: "POST",
+      body: JSON.stringify(context)
+    })
+  });
+}
 var API_BASE, QUERY_KEYS;
 var init_api = __esm({
   "src/api.ts"() {
@@ -56613,6 +56668,11 @@ function SecurityLogs({ stations }) {
     stationFilter !== "ALL" ? stationFilter : void 0
   );
   const clearMutation = useClearLogs();
+  const explainMutation = useExplainDetection();
+  const [aiTarget, setAiTarget] = (0, import_react38.useState)(null);
+  const [aiText, setAiText] = (0, import_react38.useState)("");
+  const [aiModel, setAiModel] = (0, import_react38.useState)("");
+  const [aiError, setAiError] = (0, import_react38.useState)(null);
   const handleClearLogs = async () => {
     if (!confirm("Are you sure you want to clear all security logs?")) return;
     setClearError(null);
@@ -56621,6 +56681,28 @@ function SecurityLogs({ stations }) {
     } catch (err) {
       console.error("Clear logs error:", err);
       setClearError("Couldn't clear the logs \u2014 the API rejected the request.");
+    }
+  };
+  const handleExplain = async (row) => {
+    setAiTarget(row);
+    setAiText("");
+    setAiModel("");
+    setAiError(null);
+    try {
+      const res = await explainMutation.mutateAsync({
+        station_id: row.station_id,
+        prediction: row.prediction,
+        severity: row.severity,
+        confidence: row.confidence,
+        status: row.status,
+        details: row.details,
+        event_type: row.event_type,
+        timestamp: row.timestamp
+      });
+      setAiText(res.explanation || "No explanation returned.");
+      setAiModel(res.model || "");
+    } catch (e) {
+      setAiError(e?.message || "Failed to generate AI explanation.");
     }
   };
   return /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("div", { className: "space-y-6", children: [
@@ -56719,9 +56801,10 @@ function SecurityLogs({ stations }) {
         /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("th", { children: "Prediction" }),
         /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("th", { children: "Confidence" }),
         /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("th", { children: "Severity" }),
-        /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("th", { children: "Details" })
+        /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("th", { children: "Details" }),
+        /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("th", { children: "AI" })
       ] }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("tbody", { children: logsLoading ? Array.from({ length: 5 }).map((_, i) => /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("tr", { children: /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("td", { colSpan: 7, children: /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(Skeleton, { variant: "row" }) }) }, i)) : logs?.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("tr", { children: /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("td", { colSpan: 7, children: /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("tbody", { children: logsLoading ? Array.from({ length: 5 }).map((_, i) => /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("tr", { children: /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("td", { colSpan: 8, children: /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(Skeleton, { variant: "row" }) }) }, i)) : logs?.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("tr", { children: /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("td", { colSpan: 8, children: /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(
         EmptyPlaceholder,
         {
           title: "No log events found",
@@ -56737,9 +56820,65 @@ function SecurityLogs({ stations }) {
           "%"
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("span", { className: SEVERITY_BADGES[row.severity] || "badge", children: row.severity }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("td", { className: "max-w-xs truncate text-[var(--text-2)]", title: row.details ?? void 0, children: row.details })
+        /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("td", { className: "max-w-xs truncate text-[var(--text-2)]", title: row.details ?? void 0, children: row.details }),
+        /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)(
+          "button",
+          {
+            type: "button",
+            className: "btn-premium btn-ghost btn-sm",
+            onClick: () => handleExplain(row),
+            disabled: explainMutation.isPending && aiTarget?.id === row.id,
+            "aria-label": `Explain detection for log ${row.id} with AI`,
+            title: "Explain with AI (Groq)",
+            children: [
+              /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(Sparkles, { className: "w-3.5 h-3.5" }),
+              explainMutation.isPending && aiTarget?.id === row.id ? "..." : "Explain"
+            ]
+          }
+        ) })
       ] }, row.id)) })
-    ] }) }) })
+    ] }) }) }),
+    aiTarget && /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("div", { className: "premium-card p-5 rounded-xl fade-in-up border-l-4", style: { borderLeftColor: "var(--ac-indigo)" }, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("div", { className: "flex items-start justify-between gap-4", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("h3", { className: "font-display text-base font-bold text-[var(--text-1)] flex items-center gap-2", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(Sparkles, { className: "w-4 h-4 text-[var(--ac-indigo)]" }),
+            "AI Explanation ",
+            aiModel ? /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("span", { className: "text-xs font-mono font-normal text-[var(--text-3)]", children: [
+              "(",
+              aiModel,
+              ")"
+            ] }) : null
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("p", { className: "text-sm text-[var(--text-2)] mt-1", children: [
+            aiTarget.station_id,
+            " \xB7 ",
+            aiTarget.prediction,
+            " \xB7 ",
+            aiTarget.severity,
+            " \xB7 ",
+            aiTarget.confidence,
+            "%"
+          ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(
+          "button",
+          {
+            type: "button",
+            className: "btn-premium btn-ghost btn-sm",
+            onClick: () => {
+              setAiTarget(null);
+              setAiText("");
+              setAiError(null);
+              setAiModel("");
+            },
+            "aria-label": "Close AI explanation",
+            children: /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(X, { className: "w-4 h-4" })
+          }
+        )
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("div", { className: "mt-4", children: explainMutation.isPending && !aiText ? /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(Skeleton, { variant: "text", className: "h-24" }) : aiError ? /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("div", { className: "p-3 rounded-lg bg-[var(--crit-bg)] border border-[var(--crit-bd)] text-sm text-[var(--crit-fg)]", role: "alert", children: aiError }) : /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("div", { className: "text-sm text-[var(--text-2)] whitespace-pre-wrap leading-relaxed bg-[var(--surface-3)] border border-[var(--border)] rounded-lg p-4", children: aiText }) })
+    ] })
   ] });
 }
 var import_react38, import_jsx_runtime33;
@@ -56751,6 +56890,7 @@ var init_SecurityLogs = __esm({
     init_api();
     init_types();
     init_utils6();
+    init_lucide_react();
     import_jsx_runtime33 = __toESM(require_jsx_runtime());
   }
 });
@@ -57220,7 +57360,9 @@ lucide-react/dist/esm/createLucideIcon.mjs:
 lucide-react/dist/esm/icons/activity.mjs:
 lucide-react/dist/esm/icons/moon.mjs:
 lucide-react/dist/esm/icons/play.mjs:
+lucide-react/dist/esm/icons/sparkles.mjs:
 lucide-react/dist/esm/icons/sun.mjs:
+lucide-react/dist/esm/icons/x.mjs:
 lucide-react/dist/esm/lucide-react.mjs:
   (**
    * @license lucide-react v1.70.0 - ISC

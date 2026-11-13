@@ -29,7 +29,7 @@ from backend.config import (
     CORS_ORIGINS, ENVIRONMENT, SECRET_KEY, PROJECT_ROOT,
 )
 from backend import database
-from backend.routes import telemetry, stations, alerts, logs, model_view, analytics
+from backend.routes import telemetry, stations, alerts, logs, model_view, analytics, ai
 from backend.pipeline.inference import get_inference_pipeline
 from backend.pipeline.data_generator import EVDataGenerator
 from backend.deps import (
@@ -322,6 +322,7 @@ app.include_router(alerts.router)
 app.include_router(logs.router)
 app.include_router(model_view.router)
 app.include_router(analytics.router)
+app.include_router(ai.router)
 
 
 # ---------------------------------------------------------------------------

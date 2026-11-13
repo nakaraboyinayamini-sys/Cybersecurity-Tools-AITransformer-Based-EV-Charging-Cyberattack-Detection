@@ -239,6 +239,27 @@ export function useUploadCSV() {
 }
 
 // ---------------------------------------------------------------------------
+// AI (Groq) assistance
+// ---------------------------------------------------------------------------
+
+export interface AiExplainResponse {
+  status: string;
+  model?: string;
+  explanation: string;
+  usage?: Record<string, unknown>;
+}
+
+export function useExplainDetection() {
+  return useMutation<AiExplainResponse, Error, Record<string, unknown>>({
+    mutationFn: (context) =>
+      fetchJSON<AiExplainResponse>(`${API_BASE}/api/ai/explain`, {
+        method: "POST",
+        body: JSON.stringify(context),
+      }),
+  });
+}
+
+// ---------------------------------------------------------------------------
 // WebSocket Helper
 // ---------------------------------------------------------------------------
 
