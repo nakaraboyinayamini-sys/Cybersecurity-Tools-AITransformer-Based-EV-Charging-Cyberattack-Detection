@@ -1,85 +1,39 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NEXUS GUARD — EV Charging Cyber Defense</title>
-    <meta name="description" content="Transformer-Based EV Charging Cyber Attack Detection — Futuristic AI-powered cybersecurity monitoring for Electric Vehicle charging infrastructure.">
+    <meta name="description" content="Transformer-Based EV Charging Cyber Attack Detection — Professional AI-powered cybersecurity monitoring for Electric Vehicle charging infrastructure.">
 
     <!-- Favicon: Lightning Shield -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2300e5ff'><path d='M12 2L4 6v6c0 5 3.5 9.3 8 10 4.5-.7 8-5 8-10V6l-8-4z'/><path d='M13 7l-4 6h3l-1 4 4-6h-3l1-4z' fill='%2304060f'/></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230b6bcb'><path d='M12 2L4 6v6c0 5 3.5 9.3 8 10 4.5-.7 8-5 8-10V6l-8-4z'/><path d='M13 7l-4 6h3l-1 4 4-6h-3l1-4z' fill='%23ffffff'/></svg>">
 
-    <!-- Tailwind CSS (config for design tokens) -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Theme applied before first paint (no flash of wrong theme) -->
     <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        space: {
-                            900: '#04060f',
-                            800: '#070b18',
-                            700: '#0a1020',
-                            600: '#0e1830'
-                        },
-                        plasma: {
-                            cyan: '#00e5ff',
-                            blue: '#3d7bff',
-                            indigo: '#6366f1',
-                            purple: '#b06bff',
-                            emerald: '#10e6a1',
-                            amber: '#ffb020',
-                            red: '#ff3b5c',
-                            orange: '#ff7a45'
-                        }
-                    },
-                    fontFamily: {
-                        display: ['Space Grotesk', 'sans-serif'],
-                        body: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace']
-                    }
+        (function () {
+            try {
+                var t = localStorage.getItem("nexus-guard-theme");
+                if (t !== "light" && t !== "dark") {
+                    t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
                 }
-            }
-        }
+                if (t === "dark") document.documentElement.classList.add("dark");
+                document.documentElement.style.colorScheme = t;
+            } catch (e) {}
+        })();
     </script>
 
-    <!-- Custom Futuristic Design System CSS -->
+    <!-- Fonts: one primary (Inter) + one mono (JetBrains Mono), swap, no layout shift -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+
+    <!-- Design tokens + design system -->
+    <link rel="stylesheet" href="/static/css/tokens.css">
     <link rel="stylesheet" href="/static/css/custom.css">
-
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <!-- React 18 + Babel -->
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 </head>
-<body class="bg-[#04060f] text-slate-100 min-h-screen selection:bg-plasma-cyan selection:text-black">
-
-    <!-- Animated Aurora Background Layers -->
-    <div class="aurora-bg" id="aurora-bg">
-        <div class="neural-particle" style="left:10%; animation-duration:14s; animation-delay:0s;"></div>
-        <div class="neural-particle" style="left:25%; animation-duration:18s; animation-delay:-3s; background:#b06bff; box-shadow:0 0 8px #b06bff;"></div>
-        <div class="neural-particle" style="left:45%; animation-duration:16s; animation-delay:-7s;"></div>
-        <div class="neural-particle" style="left:65%; animation-duration:20s; animation-delay:-11s; background:#10e6a1; box-shadow:0 0 8px #10e6a1;"></div>
-        <div class="neural-particle" style="left:80%; animation-duration:15s; animation-delay:-5s;"></div>
-        <div class="neural-particle" style="left:92%; animation-duration:19s; animation-delay:-9s; background:#ffb020; box-shadow:0 0 8px #ffb020;"></div>
-    </div>
-
-    <!-- Full-Screen Futuristic Preloader -->
-    <div class="preloader" id="preloader">
-        <div class="preloader-logo">
-            <svg width="34" height="34" fill="none" viewBox="0 0 24 24" stroke="#04060f" stroke-width="2.2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-        </div>
-        <div class="preloader-text">Initializing Nexus Guard</div>
-        <div class="preloader-bar"></div>
-    </div>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
 
     <!-- React App Root -->
     <div id="root"></div>
@@ -89,22 +43,7 @@
         window.__API_BASE__ = "{{ api_base_url | default('', true) }}";
     </script>
 
-    <!-- Application Script -->
-    <script type="text/babel" src="/static/js/app.js"></script>
-
-    <!-- Preloader Dismiss (after React mounts) -->
-    <script>
-        window.addEventListener('load', function () {
-            setTimeout(function () {
-                var p = document.getElementById('preloader');
-                if (p) {
-                    p.style.transition = 'opacity 0.6s ease, visibility 0.6s ease';
-                    p.style.opacity = '0';
-                    p.style.visibility = 'hidden';
-                    setTimeout(function () { p.remove(); }, 700);
-                }
-            }, 900);
-        });
-    </script>
+    <!-- Application Script (ES Module) -->
+    <script type="module" src="/static/js/app.js"></script>
 </body>
 </html>
