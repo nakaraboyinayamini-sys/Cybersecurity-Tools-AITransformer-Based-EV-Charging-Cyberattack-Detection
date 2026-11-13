@@ -7,7 +7,6 @@ import {
   useQuery,
   useMutation,
   useQueryClient,
-  UseQueryOptions,
 } from "@tanstack/react-query";
 import {
   SystemStatus,
@@ -18,8 +17,6 @@ import {
   ModelInfoResponse,
   SimulateResponse,
   HealthCheck,
-  AttackClass,
-  Tenant,
 } from "./types";
 
 const API_BASE = (typeof window !== "undefined" && (window as any).__API_BASE__)

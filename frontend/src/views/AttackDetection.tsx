@@ -1,33 +1,51 @@
 /**
  * NEXUS GUARD v2.0 — Attack Detection View
+ * Light professional threat intelligence view with premium action buttons.
  */
 
-import React from "react";
-import { SectionHeader, Badge, Skeleton } from "../components";
+import { Skeleton, PremiumButton, ErrorState } from "../components";
 import { useAnalytics } from "../api";
-import { ATTACK_TAXONOMY, SEVERITY_BADGES, ATTACK_COLORS } from "../types";
+import { ATTACK_TAXONOMY, SEVERITY_BADGES, ATTACK_COLORS, AttackClass } from "../types";
 
 interface AttackDetectionProps {
   triggerSimulation: (attackType: string, stationId?: string) => void;
 }
 
+const variantByColor: Record<string, "primary" | "danger" | "emerald" | "outline"> = {
+  red: "danger",
+  amber: "outline",
+  orange: "outline",
+  purple: "primary",
+};
+
 export function AttackDetection({ triggerSimulation }: AttackDetectionProps) {
-  const { data: analytics, isPending } = useAnalytics();
-  const distribution = analytics?.data.attack_distribution || {};
+  const { data: analytics, isPending, isError, isFetching, refetch } = useAnalytics();
+  const distribution: Record<AttackClass, number> =
+    analytics?.data.attack_distribution ?? ({} as Record<AttackClass, number>);
+
+  if (isError && !analytics) {
+    return (
+      <ErrorState
+        title="Threat intelligence is unavailable"
+        onRetry={() => refetch()}
+        retrying={isFetching}
+      />
+    );
+  }
 
   return (
     <div className="space-y-6">
-      <div className="cyber-card p-5 rounded-xl fade-in-up">
+      <div className="premium-card p-5 rounded-xl fade-in-up">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-lg font-bold text-white">
+            <h2 className="font-display text-lg font-bold text-[var(--text-1)]">
               ATTACK DETECTION & THREAT INTELLIGENCE
             </h2>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-sm text-[var(--text-2)] mt-1">
               Real-time monitoring across the 4 simulated cyber-attack categories on EV charging systems.
             </p>
           </div>
-          <span className="text-[11px] font-mono px-3 py-1.5 bg-red-950/50 text-red-400 border border-red-800 rounded-lg">
+          <span className="text-xs font-mono px-3 py-1.5 bg-[var(--crit-bg)] text-[var(--crit-fg)] border border-[var(--crit-bd)] rounded-lg">
             4 Attack Vectors Armed
           </span>
         </div>
@@ -36,27 +54,28 @@ export function AttackDetection({ triggerSimulation }: AttackDetectionProps) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 stagger">
         {ATTACK_TAXONOMY.map((atk) => {
           const count = distribution[atk.type] || 0;
-          const accentHex = ATTACK_COLORS[atk.type]?.hex || "#ff3b5c";
+          const accentHex = ATTACK_COLORS[atk.type]?.hex || "var(--crit-fg)";
+          const variant = variantByColor[atk.color] ?? "danger";
           return (
             <div
               key={atk.type}
-              className="cyber-card p-5 rounded-xl flex flex-col justify-between"
+              className="premium-card p-5 rounded-xl flex flex-col justify-between"
               style={{ borderLeft: `3px solid ${accentHex}` }}
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <h3 className="font-display font-bold text-white text-base">
+                  <h3 className="font-display font-bold text-[var(--text-1)] text-base">
                     {atk.title}
                   </h3>
                   <span className={SEVERITY_BADGES[atk.severity]}>{atk.severity}</span>
                 </div>
-                <p className="text-xs text-slate-300 mt-2 leading-relaxed">{atk.desc}</p>
+                <p className="text-sm text-[var(--text-2)] mt-2 leading-relaxed">{atk.desc}</p>
 
-                <div className="mt-4 p-3.5 rounded-xl bg-[#0a1020] border border-[#0e1830]">
-                  <div className="text-[11px] font-mono text-slate-400 font-semibold mb-2.5 uppercase tracking-wider">
+                <div className="mt-4 p-3.5 rounded-xl bg-[var(--surface-3)] border border-[var(--border)]">
+                  <div className="text-xs font-mono text-[var(--text-3)] font-semibold mb-2.5 uppercase tracking-wider">
                     Key Attack Indicators:
                   </div>
-                  <ul className="grid grid-cols-2 gap-2 text-xs font-mono text-slate-300">
+                  <ul className="grid grid-cols-2 gap-2 text-xs font-mono text-[var(--text-2)]">
                     {atk.indicators.map((ind, i) => (
                       <li key={i} className="flex items-center gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-full" style={{ background: accentHex }}></span>
@@ -67,19 +86,24 @@ export function AttackDetection({ triggerSimulation }: AttackDetectionProps) {
                 </div>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-[#0e1830] flex items-center justify-between">
+              <div className="mt-5 pt-4 border-t border-[var(--border)] flex items-center justify-between">
                 <div className="text-xs font-mono">
-                  <span className="text-slate-400">Total Intercepted: </span>
-                  <span className="font-bold text-sm" style={{ color: accentHex }}>
-                    {count} incidents
-                  </span>
+                  <span className="text-[var(--text-3)]">Total Intercepted: </span>
+                  {isPending ? (
+                    <Skeleton variant="text" className="inline-block w-20 align-middle" />
+                  ) : (
+                    <span className="font-bold text-sm" style={{ color: accentHex }}>
+                      {count} incidents
+                    </span>
+                  )}
                 </div>
-                <button
+                <PremiumButton
                   onClick={() => triggerSimulation(atk.type)}
-                  className={`btn ${attackTypeBtnClass(atk.color)} text-[11px]`}
+                  variant={variant}
+                  size="sm"
                 >
                   + Simulate {atk.type.split(" ")[0]}
-                </button>
+                </PremiumButton>
               </div>
             </div>
           );
@@ -87,14 +111,4 @@ export function AttackDetection({ triggerSimulation }: AttackDetectionProps) {
       </div>
     </div>
   );
-}
-
-function attackTypeBtnClass(color: string): string {
-  const map: Record<string, string> = {
-    red: "btn-danger",
-    amber: "btn-warning",
-    orange: "btn-warning",
-    purple: "btn-purple",
-  };
-  return map[color] || "btn-danger";
 }

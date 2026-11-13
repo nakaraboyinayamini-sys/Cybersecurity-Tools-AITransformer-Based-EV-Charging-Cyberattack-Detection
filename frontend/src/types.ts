@@ -337,64 +337,64 @@ export const ARCHITECTURE_STEPS: ArchitectureStep[] = [
     title: "EV Charging Stations",
     sub: "Physical Terminals & Fast DC / AC Level 2 Inverters",
     desc: "Charging stations EV-CS-01 through 06 delivering up to 150 kW while recording voltage, current, and energy.",
-    icon: "⚡",
+    icon: "EV Station",
   },
   {
     title: "Network / Telemetry Data",
     sub: "OCPP 1.6J / 2.0.1 WebSocket Protocol",
     desc: "Transmits MeterValues, StatusNotification, Heartbeat, and Authorize frames over encrypted channels.",
-    icon: "📡",
+    icon: "OCPP Link",
   },
   {
     title: "Data Injection",
     sub: "Telemetry Ingestion & Simulated Attack Generator",
     desc: "Continuous ingestion engine capable of simulating safe DoS, tampering, unauthorized access, and malware patterns.",
-    icon: "📥",
+    icon: "Data Ingest",
   },
   {
     title: "Traffic Analysis",
     sub: "Protocol & Request Profiling",
     desc: "Calculates real-time packet counts, requests per second (RPS), response latency (ms), and authentication outcomes.",
-    icon: "🔍",
+    icon: "Traffic Analysis",
   },
   {
     title: "Feature Extraction",
     sub: "Cyber-Physical Feature Engineering",
     desc: "Extracts 16 physical and cyber features (voltage deviation, power-energy consistency, traffic intensity index).",
-    icon: "⚙️",
+    icon: "Feature Extract",
   },
   {
     title: "Transformer Classifier",
     sub: "Tabular Multi-Head Self-Attention",
     desc: "PyTorch Transformer Encoder projecting continuous features into tokens and extracting self-attention weights.",
-    icon: "🧠",
+    icon: "Transformer",
   },
   {
     title: "Attack Classification",
     sub: "5-Class Softmax Posterior Distribution",
     desc: "Outputs probability distribution over NORMAL, DoS, DATA TAMPERING, UNAUTHORIZED ACCESS, MALWARE.",
-    icon: "🎯",
+    icon: "Classification",
   },
   {
     title: "Intrusion Alert",
     sub: "Dynamic Severity & Actionable Response Engine",
     desc: "Assigns CRITICAL / HIGH / MEDIUM / LOW severity, explains top attention features, and prescribes mitigation.",
-    icon: "🚨",
+    icon: "Intrusion Alert",
   },
   {
     title: "Security Dashboard",
     sub: "Executive SOC Operational Interface",
     desc: "Real-time interactive React dashboard with station drilldown, live graphs, and downloadable audit logs.",
-    icon: "🖥️",
+    icon: "Security Dashboard",
   },
 ];
 
 export const ATTACK_COLORS: Record<AttackClass, { bg: string; border: string; text: string; hex: string }> = {
-  "NORMAL": { bg: "bg-emerald-500/15", border: "border-emerald-500/50", text: "text-emerald-400", hex: "#10e6a1" },
-  "DoS ATTACK": { bg: "bg-red-500/15", border: "border-red-500/50", text: "text-red-400", hex: "#ff3b5c" },
-  "DATA TAMPERING": { bg: "bg-amber-500/15", border: "border-amber-500/50", text: "text-amber-400", hex: "#ffb020" },
-  "UNAUTHORIZED ACCESS": { bg: "bg-orange-500/15", border: "border-orange-500/50", text: "text-orange-400", hex: "#ff7a45" },
-  "MALWARE ACTIVITY": { bg: "bg-purple-500/15", border: "border-purple-500/50", text: "text-purple-400", hex: "#b06bff" },
+  "NORMAL": { bg: "bg-[var(--atk-normal-bg)]", border: "border-[var(--atk-normal-bd)]", text: "text-[var(--atk-normal-fg)]", hex: "var(--atk-normal-fg)" },
+  "DoS ATTACK": { bg: "bg-[var(--atk-dos-bg)]", border: "border-[var(--atk-dos-bd)]", text: "text-[var(--atk-dos-fg)]", hex: "var(--atk-dos-fg)" },
+  "DATA TAMPERING": { bg: "bg-[var(--atk-tamper-bg)]", border: "border-[var(--atk-tamper-bd)]", text: "text-[var(--atk-tamper-fg)]", hex: "var(--atk-tamper-fg)" },
+  "UNAUTHORIZED ACCESS": { bg: "bg-[var(--atk-unauth-bg)]", border: "border-[var(--atk-unauth-bd)]", text: "text-[var(--atk-unauth-fg)]", hex: "var(--atk-unauth-fg)" },
+  "MALWARE ACTIVITY": { bg: "bg-[var(--atk-malware-bg)]", border: "border-[var(--atk-malware-bd)]", text: "text-[var(--atk-malware-fg)]", hex: "var(--atk-malware-fg)" },
 };
 
 export const SEVERITY_BADGES: Record<SeverityLevel, string> = {
@@ -405,7 +405,7 @@ export const SEVERITY_BADGES: Record<SeverityLevel, string> = {
 };
 
 export const STATUS_STYLES: Record<StationStatus, { dot: string; text: string; badge: string }> = {
-  UNDER_ATTACK: { dot: "bg-red-500 pulse-glow-red", text: "text-red-400", badge: "badge badge-critical" },
-  SUSPICIOUS: { dot: "bg-amber-400 pulse-glow-amber", text: "text-amber-400", badge: "badge badge-medium" },
-  NORMAL: { dot: "bg-emerald-400", text: "text-emerald-400", badge: "badge badge-low" },
+  UNDER_ATTACK: { dot: "bg-[var(--crit-fg)] pulse-dot live", text: "text-[var(--crit-fg)]", badge: "badge badge-critical" },
+  SUSPICIOUS: { dot: "bg-[var(--warn-fg)] pulse-dot live", text: "text-[var(--warn-fg)]", badge: "badge badge-medium" },
+  NORMAL: { dot: "bg-[var(--ok-fg)]", text: "text-[var(--ok-fg)]", badge: "badge badge-low" },
 };

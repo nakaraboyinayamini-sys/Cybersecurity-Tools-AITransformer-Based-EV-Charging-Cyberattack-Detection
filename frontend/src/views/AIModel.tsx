@@ -1,9 +1,10 @@
 /**
  * NEXUS GUARD v2.0 — AI Model View
+ * Light professional model metrics and explainability dashboard.
  */
 
-import React, { useState } from "react";
-import { SectionHeader, KpiCard, Badge, Skeleton, AttentionBarChart } from "../components";
+import { useState } from "react";
+import { SectionHeader, KpiCard, Skeleton, AttentionBarChart, PremiumButton, ErrorState } from "../components";
 import { useModelInfo } from "../api";
 
 interface AIModelProps {
@@ -12,8 +13,20 @@ interface AIModelProps {
 
 export function AIModel({ onRetrainComplete }: AIModelProps) {
   const [isRetraining, setIsRetraining] = useState(false);
+  const [retrainError, setRetrainError] = useState<string | null>(null);
   const [selectedAttentionClass, setSelectedAttentionClass] = useState("DoS ATTACK");
-  const { data: modelInfo, isPending } = useModelInfo();
+  const { data: modelInfo, isPending, isError, isFetching, refetch } = useModelInfo();
+
+  if (isError && !modelInfo) {
+    return (
+      <ErrorState
+        title="Model metrics couldn't be loaded"
+        message="The /api/model/info endpoint didn't respond. Check the backend, then retry."
+        onRetry={() => refetch()}
+        retrying={isFetching}
+      />
+    );
+  }
 
   if (isPending || !modelInfo) {
     return <Skeleton variant="card" className="h-96" />;
@@ -27,6 +40,7 @@ export function AIModel({ onRetrainComplete }: AIModelProps) {
 
   const handleRetrain = async () => {
     setIsRetraining(true);
+    setRetrainError(null);
     try {
       const res = await fetch(`${window.__API_BASE__ || ""}/api/model/retrain?epochs=15&samples=3500`, {
         method: "POST",
@@ -34,9 +48,12 @@ export function AIModel({ onRetrainComplete }: AIModelProps) {
       const json = await res.json();
       if (json.status === "success") {
         onRetrainComplete();
+      } else {
+        throw new Error("unexpected response");
       }
     } catch (err) {
       console.error("Retrain error:", err);
+      setRetrainError("Retraining failed — the model endpoint didn't respond. Try again shortly.");
     } finally {
       setIsRetraining(false);
     }
@@ -45,54 +62,60 @@ export function AIModel({ onRetrainComplete }: AIModelProps) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="cyber-card p-5 rounded-xl fade-in-up">
+      <div className="premium-card p-5 rounded-xl fade-in-up">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="font-display text-lg font-bold text-white">
+              <h2 className="font-display text-lg font-bold text-[var(--text-1)]">
                 TRANSFORMER-BASED CYBER ATTACK CLASSIFIER
               </h2>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-800">
+              <span className="text-xs font-mono px-2 py-0.5 rounded bg-[var(--info-bg)] text-[var(--info-fg)] border border-[var(--info-bd)]">
                 PyTorch Tabular
               </span>
             </div>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-sm text-[var(--text-2)] mt-1">
               Multi-Head Self-Attention model analyzing continuous and categorical EV telemetry tokens.
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-[11px] font-mono px-3 py-1.5 bg-amber-950/60 text-amber-300 border border-amber-600 rounded-lg">
+            <span className="text-xs font-mono px-3 py-1.5 bg-[var(--warn-bg)] text-[var(--warn-fg)] border border-[var(--warn-bd)] rounded-lg">
               {modelInfo.data.evaluation_mode}
             </span>
-            <button
+            <PremiumButton
               onClick={handleRetrain}
-              disabled={isRetraining}
-              className="btn btn-primary text-[11px]"
+              variant="primary"
+              size="sm"
+              loading={isRetraining}
             >
-              {isRetraining ? (
-                <>
-                  <span className="spinner" style={{ width: 14, height: 14, borderWidth: 2 }}></span>
-                  Retraining...
-                </>
-              ) : (
-                "Retrain Model"
-              )}
-            </button>
+              {isRetraining ? "Retraining..." : "Retrain Model"}
+            </PremiumButton>
           </div>
         </div>
       </div>
 
       {/* KPI Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 stagger">
-        <KpiCard label="Test Accuracy" value={overall.accuracy} suffix="%" accent="#10e6a1" sub="Prototype Synthetic Validation" />
-        <KpiCard label="Macro Precision" value={overall.precision} suffix="%" accent="#00e5ff" sub="False-Positive Prevention" />
-        <KpiCard label="Macro Recall" value={overall.recall} suffix="%" accent="#3d7bff" sub="Threat Interception Rate" />
-        <KpiCard label="Macro F1-Score" value={overall.f1_score} suffix="%" accent="#b06bff" sub="Harmonic Balance Metric" />
+        <KpiCard label="Test Accuracy" value={overall.accuracy} suffix="%" accent="var(--ok-fg)" sub="Prototype Synthetic Validation" />
+        <KpiCard label="Macro Precision" value={overall.precision} suffix="%" accent="var(--ac-blue)" sub="False-Positive Prevention" />
+        <KpiCard label="Macro Recall" value={overall.recall} suffix="%" accent="var(--ac-indigo)" sub="Threat Interception Rate" />
+        <KpiCard label="Macro F1-Score" value={overall.f1_score} suffix="%" accent="var(--ac-cyan)" sub="Harmonic Balance Metric" />
       </div>
+
+      {retrainError && (
+        <div
+          className="p-3 rounded-lg bg-[var(--crit-bg)] border border-[var(--crit-bd)] text-sm font-medium text-[var(--crit-fg)] flex items-center justify-between gap-3"
+          role="alert"
+        >
+          <span>{retrainError}</span>
+          <PremiumButton variant="outline" size="sm" onClick={handleRetrain}>
+            Retry
+          </PremiumButton>
+        </div>
+      )}
 
       {/* Confusion Matrix + Per-Class */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="cyber-card p-5 rounded-xl fade-in-up">
+        <div className="premium-card p-5 rounded-xl fade-in-up">
           <SectionHeader
             title="5x5 Confusion Matrix (Validation Set)"
             subtitle="Horizontal: Predicted • Vertical: Ground Truth"
@@ -104,7 +127,7 @@ export function AIModel({ onRetrainComplete }: AIModelProps) {
                 <tr>
                   <th className="text-left">True \ Pred</th>
                   {cmLabels.map((l: string, i: number) => (
-                    <th key={i} className="text-cyan-300 truncate max-w-[70px]" title={l}>
+                    <th key={i} className="text-[var(--ac-blue)] truncate max-w-[70px]" title={l}>
                       {l.replace(" ATTACK", "").slice(0, 7)}
                     </th>
                   ))}
@@ -113,7 +136,7 @@ export function AIModel({ onRetrainComplete }: AIModelProps) {
               <tbody>
                 {cm.map((row: number[], rIdx: number) => (
                   <tr key={rIdx}>
-                    <td className="text-left font-bold text-slate-300 truncate max-w-[80px]" title={cmLabels[rIdx]}>
+                    <td className="text-left font-bold text-[var(--text-2)] truncate max-w-[80px]" title={cmLabels[rIdx]}>
                       {cmLabels[rIdx].replace(" ATTACK", "").slice(0, 7)}
                     </td>
                     {row.map((val: number, cIdx: number) => {
@@ -123,10 +146,10 @@ export function AIModel({ onRetrainComplete }: AIModelProps) {
                           key={cIdx}
                           className={`font-bold rounded ${
                             isDiag && val > 0
-                              ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                              ? "bg-[var(--ok-bg)] text-[var(--ok-fg)] border border-[var(--ok-bd)]"
                               : val > 0
-                              ? "bg-red-500/20 text-red-300"
-                              : "text-slate-600"
+                              ? "bg-[var(--crit-bg)] text-[var(--crit-fg)]"
+                              : "text-[var(--text-2)]"
                           }`}
                         >
                           {val}
@@ -140,7 +163,7 @@ export function AIModel({ onRetrainComplete }: AIModelProps) {
           </div>
         </div>
 
-        <div className="cyber-card p-5 rounded-xl fade-in-up">
+        <div className="premium-card p-5 rounded-xl fade-in-up">
           <SectionHeader title="Per-Class Classification Breakdown" accent="blue" />
           <div className="overflow-x-auto">
             <table className="w-full text-left data-table">
@@ -156,14 +179,14 @@ export function AIModel({ onRetrainComplete }: AIModelProps) {
               <tbody>
                 {Object.entries(perClass).map(([cName, metrics]: [string, any]) => (
                   <tr key={cName}>
-                    <td className="font-bold text-white flex items-center gap-2">
-                      <span className={`w-2 h-2 rounded-full ${cName === "NORMAL" ? "bg-emerald-400" : "bg-red-400"}`}></span>
+                    <td className="font-bold text-[var(--text-1)] flex items-center gap-2">
+                      <span className={`w-2 h-2 rounded-full ${cName === "NORMAL" ? "bg-[var(--ok-fg)]" : "bg-[var(--crit-fg)]"}`}></span>
                       {cName}
                     </td>
-                    <td className="text-cyan-300">{metrics.precision}%</td>
-                    <td className="text-blue-300">{metrics.recall}%</td>
-                    <td className="text-purple-300 font-bold">{metrics.f1_score}%</td>
-                    <td className="text-slate-400">{metrics.support}</td>
+                    <td className="text-[var(--ac-blue)]">{metrics.precision}%</td>
+                    <td className="text-[var(--ac-blue)]">{metrics.recall}%</td>
+                    <td className="text-[var(--ac-indigo)] font-bold">{metrics.f1_score}%</td>
+                    <td className="text-[var(--text-2)]">{metrics.support}</td>
                   </tr>
                 ))}
               </tbody>
@@ -173,26 +196,26 @@ export function AIModel({ onRetrainComplete }: AIModelProps) {
       </div>
 
       {/* Attention Weights */}
-      <div className="cyber-card p-5 rounded-xl fade-in-up">
+      <div className="premium-card p-5 rounded-xl fade-in-up">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
           <div>
-            <h3 className="font-display text-sm font-bold text-white flex items-center gap-2 uppercase tracking-wide">
-              <span className="w-2 h-2 rounded-full bg-purple-400 animate-pulse"></span>
+            <h3 className="font-display text-sm font-bold text-[var(--text-1)] flex items-center gap-2 uppercase tracking-wide">
+              <span className={`w-2 h-2 rounded-full bg-[var(--ac-purple)] animate-pulse`}></span>
               Transformer Self-Attention Weights (Explainability)
             </h3>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-sm text-[var(--text-2)] mt-1">
               How the Multi-Head Attention layer directs attention from the [CLS] token to individual features.
             </p>
           </div>
-          <div className="flex items-center gap-1.5 overflow-x-auto text-[11px] font-mono">
+          <div className="flex items-center gap-1.5 overflow-x-auto text-xs font-mono">
             {cmLabels.map((c: string) => (
               <button
                 key={c}
                 onClick={() => setSelectedAttentionClass(c)}
                 className={`px-2.5 py-1.5 rounded-lg transition whitespace-nowrap ${
                   selectedAttentionClass === c
-                    ? "bg-purple-500/20 text-purple-300 border border-purple-500"
-                    : "bg-[#0e1830] text-slate-400 hover:text-white"
+                    ? "bg-[var(--info-bg)] text-[var(--ac-indigo)] border border-[var(--info-bd)]"
+                    : "bg-[var(--surface-2)] text-[var(--text-3)] hover:text-[var(--text-1)]"
                 }`}
               >
                 {c.replace(" ATTACK", "")}
@@ -201,7 +224,7 @@ export function AIModel({ onRetrainComplete }: AIModelProps) {
           </div>
         </div>
         <div className="h-64">
-          <AttentionBarChart weights={classAttn[selectedAttentionClass] || {}} />
+          <AttentionBarChart weights={(classAttn as Record<string, Record<string, number>>)[selectedAttentionClass] || {}} />
         </div>
       </div>
     </div>
