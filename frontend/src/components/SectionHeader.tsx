@@ -12,12 +12,12 @@ interface SectionHeaderProps {
 }
 
 const accentDot: Record<string, string> = {
-  cyan: "bg-cyan-400",
-  red: "bg-red-500",
-  emerald: "bg-emerald-400",
-  purple: "bg-purple-400",
-  blue: "bg-blue-400",
-  amber: "bg-amber-400",
+  cyan: "bg-[var(--ac-cyan)]",
+  red: "bg-[var(--crit-fg)]",
+  emerald: "bg-[var(--ok-fg)]",
+  purple: "bg-[var(--ac-indigo)]",
+  blue: "bg-[var(--ac-blue)]",
+  amber: "bg-[var(--warn-fg)]",
 };
 
 export function SectionHeader({
@@ -29,11 +29,11 @@ export function SectionHeader({
   return (
     <div className="flex items-center justify-between mb-5">
       <div>
-        <h3 className="font-display text-sm font-bold text-white flex items-center gap-2 uppercase tracking-wide">
+        <h3 className="font-display text-sm font-bold text-[var(--text-1)] flex items-center gap-2 uppercase tracking-wide">
           <span className={`w-2 h-2 rounded-full ${accentDot[accent]} animate-pulse`}></span>
           {title}
         </h3>
-        {subtitle && <p className="text-xs text-slate-400 mt-1">{subtitle}</p>}
+        {subtitle && <p className="text-sm text-[var(--text-3)] mt-1">{subtitle}</p>}
       </div>
       {right}
     </div>

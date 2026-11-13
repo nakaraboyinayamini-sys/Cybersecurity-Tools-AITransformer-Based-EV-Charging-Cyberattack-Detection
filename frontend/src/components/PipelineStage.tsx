@@ -2,7 +2,6 @@
  * NEXUS GUARD v2.0 — Pipeline Stage Component
  */
 
-import React from "react";
 import { PipelineStage } from "../types";
 
 interface PipelineStageProps {
@@ -15,18 +14,18 @@ export function PipelineStage({ stage, isActive }: PipelineStageProps) {
     <div
       className={`p-4 rounded-xl border transition-all text-center flex flex-col justify-between ${
         isActive
-          ? "pipeline-step-active border-cyan-400 bg-cyan-950/40"
-          : "border-[#0e1830] bg-[#0a1020]"
+          ? "border-[var(--ac-cyan)] bg-[var(--info-bg)] shadow-[var(--shadow-card)]"
+          : "border-[var(--border)] bg-[var(--surface-3)]"
       }`}
     >
       <div>
-        <div className="w-7 h-7 rounded-full bg-[#0e1830] text-cyan-400 font-mono text-xs font-bold mx-auto flex items-center justify-center mb-2 border border-[#1e3a66]">
+        <div className="w-7 h-7 rounded-full bg-[var(--surface-2)] text-[var(--ac-cyan)] font-mono text-xs font-bold mx-auto flex items-center justify-center mb-2 border border-[var(--border-strong)]">
           0{stage.num}
         </div>
-        <div className="font-mono text-[11px] font-bold text-white">{stage.title}</div>
-        <div className="text-[10px] text-slate-400 mt-1">{stage.desc}</div>
+        <div className="font-mono text-xs font-bold text-[var(--text-1)]">{stage.title}</div>
+        <div className="text-xs text-[var(--text-2)] mt-1">{stage.desc}</div>
       </div>
-      <div className="text-[10px] font-mono text-cyan-400/80 mt-3 pt-2 border-t border-[#0e1830]">
+      <div className="text-xs font-mono text-[var(--ac-blue)] mt-3 pt-2 border-t border-[var(--border)]">
         {stage.sub}
       </div>
     </div>

@@ -2,10 +2,12 @@
  * NEXUS GUARD v2.0 — Real-time Traffic Line Chart (Chart.js)
  */
 
-import React, { useEffect, useRef } from "react";
-import Chart from "chart.js";
-import "chartjs-adapter-date-fns";
+import { useEffect, useRef } from "react";
+import { Chart, registerables } from "chart.js";
+Chart.register(...registerables);
 import { TelemetryRecord } from "../types";
+import { useTheme } from "./ui/ThemeProvider";
+import { cssVar, withAlpha, prefersReducedMotion } from "../theme/chartTheme";
 
 interface TrafficLineChartProps {
   series: TelemetryRecord[];
@@ -14,14 +16,21 @@ interface TrafficLineChartProps {
 export function TrafficLineChart({ series }: TrafficLineChartProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const chartInstanceRef = useRef<Chart | null>(null);
+  const { theme } = useTheme();
 
   useEffect(() => {
-    if (!canvasRef.current || !window.Chart) return;
+    if (!canvasRef.current) return;
 
     const ctx = canvasRef.current.getContext("2d");
     if (!ctx) return;
 
-    const labels = series.map((s, idx) => `T-${series.length - idx}`);
+    const accent = cssVar("--ac-blue");
+    const danger = cssVar("--crit-fg");
+    const grid = withAlpha(cssVar("--border"), 1);
+    const tick = cssVar("--text-3");
+    const legend = cssVar("--text-2");
+
+    const labels = series.map((_, idx) => `T-${series.length - idx}`);
     const rpsData = series.map((s) => s.request_frequency);
     const latencyData = series.map((s) => s.response_time);
 
@@ -29,12 +38,12 @@ export function TrafficLineChart({ series }: TrafficLineChartProps) {
       chartInstanceRef.current.destroy();
     }
 
-    const gradCyan = ctx.createLinearGradient(0, 0, 0, 260);
-    gradCyan.addColorStop(0, "rgba(0,229,255,0.35)");
-    gradCyan.addColorStop(1, "rgba(0,229,255,0.0)");
-    const gradRed = ctx.createLinearGradient(0, 0, 0, 260);
-    gradRed.addColorStop(0, "rgba(255,59,92,0.3)");
-    gradRed.addColorStop(1, "rgba(255,59,92,0.0)");
+    const gradRps = ctx.createLinearGradient(0, 0, 0, 260);
+    gradRps.addColorStop(0, withAlpha(accent, 0.18));
+    gradRps.addColorStop(1, withAlpha(accent, 0));
+    const gradLatency = ctx.createLinearGradient(0, 0, 0, 260);
+    gradLatency.addColorStop(0, withAlpha(danger, 0.14));
+    gradLatency.addColorStop(1, withAlpha(danger, 0));
 
     chartInstanceRef.current = new Chart(ctx, {
       type: "line",
@@ -44,8 +53,8 @@ export function TrafficLineChart({ series }: TrafficLineChartProps) {
           {
             label: "Requests / sec (RPS)",
             data: rpsData,
-            borderColor: "#00e5ff",
-            backgroundColor: gradCyan,
+            borderColor: accent,
+            backgroundColor: gradRps,
             borderWidth: 2,
             tension: 0.35,
             fill: true,
@@ -56,8 +65,8 @@ export function TrafficLineChart({ series }: TrafficLineChartProps) {
           {
             label: "Latency (ms)",
             data: latencyData,
-            borderColor: "#ff3b5c",
-            backgroundColor: gradRed,
+            borderColor: danger,
+            backgroundColor: gradLatency,
             borderWidth: 2,
             tension: 0.35,
             fill: true,
@@ -70,28 +79,28 @@ export function TrafficLineChart({ series }: TrafficLineChartProps) {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 600, easing: "easeOutQuart" },
+        animation: prefersReducedMotion() ? false : { duration: 400, easing: "easeOutQuart" },
         scales: {
           x: {
-            grid: { color: "rgba(148,168,200,0.05)" },
-            ticks: { color: "#5d7096", font: { family: "JetBrains Mono", size: 10 }, maxTicksLimit: 8 },
+            grid: { color: grid },
+            ticks: { color: tick, font: { family: "JetBrains Mono", size: 11 }, maxTicksLimit: 8 },
           },
           y: {
             position: "left",
-            grid: { color: "rgba(148,168,200,0.05)" },
-            ticks: { color: "#00e5ff", font: { family: "JetBrains Mono", size: 10 } },
-            title: { display: true, text: "RPS", color: "#00e5ff", font: { size: 10 } },
+            grid: { color: grid },
+            ticks: { color: accent, font: { family: "JetBrains Mono", size: 11 } },
+            title: { display: true, text: "RPS", color: accent, font: { size: 11 } },
           },
           y1: {
             position: "right",
             grid: { drawOnChartArea: false },
-            ticks: { color: "#ff3b5c", font: { family: "JetBrains Mono", size: 10 } },
-            title: { display: true, text: "Latency (ms)", color: "#ff3b5c", font: { size: 10 } },
+            ticks: { color: danger, font: { family: "JetBrains Mono", size: 11 } },
+            title: { display: true, text: "Latency (ms)", color: danger, font: { size: 11 } },
           },
         },
         plugins: {
           legend: {
-            labels: { color: "#94a8c8", font: { family: "JetBrains Mono", size: 11 }, usePointStyle: true },
+            labels: { color: legend, font: { family: "JetBrains Mono", size: 11 }, usePointStyle: true },
           },
         },
       },
@@ -102,7 +111,7 @@ export function TrafficLineChart({ series }: TrafficLineChartProps) {
         chartInstanceRef.current.destroy();
       }
     };
-  }, [series]);
+  }, [series, theme]);
 
-  return <canvas ref={canvasRef} />;
+  return <canvas ref={canvasRef} role="img" aria-label="Network traffic and latency over the last 60 telemetry samples" />;
 }

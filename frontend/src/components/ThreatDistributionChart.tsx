@@ -2,20 +2,32 @@
  * NEXUS GUARD v2.0 — Threat Distribution Doughnut Chart (Chart.js)
  */
 
-import React, { useEffect, useRef } from "react";
-import Chart from "chart.js";
+import { useEffect, useRef } from "react";
+import { Chart, registerables } from "chart.js";
+Chart.register(...registerables);
 import { AttackClass } from "../types";
+import { useTheme } from "./ui/ThemeProvider";
+import { cssVar, prefersReducedMotion } from "../theme/chartTheme";
 
 interface ThreatDistributionChartProps {
   distribution: Record<AttackClass, number>;
 }
 
+const colorToken: Record<string, string> = {
+  NORMAL: "--atk-normal-fg",
+  "DoS ATTACK": "--atk-dos-fg",
+  "DATA TAMPERING": "--atk-tamper-fg",
+  "UNAUTHORIZED ACCESS": "--atk-unauth-fg",
+  "MALWARE ACTIVITY": "--atk-malware-fg",
+};
+
 export function ThreatDistributionChart({ distribution }: ThreatDistributionChartProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const chartInstanceRef = useRef<Chart | null>(null);
+  const { theme } = useTheme();
 
   useEffect(() => {
-    if (!canvasRef.current || !window.Chart) return;
+    if (!canvasRef.current) return;
 
     const ctx = canvasRef.current.getContext("2d");
     if (!ctx) return;
@@ -34,9 +46,9 @@ export function ThreatDistributionChart({ distribution }: ThreatDistributionChar
         datasets: [
           {
             data: values.length > 0 ? values : [1],
-            backgroundColor: ["#10e6a1", "#ff3b5c", "#ffb020", "#ff7a45", "#b06bff"],
+            backgroundColor: labels.map((l) => cssVar(colorToken[l] || "--ac-blue")),
             borderWidth: 2,
-            borderColor: "#04060f",
+            borderColor: cssVar("--bg-1"),
             hoverOffset: 8,
           },
         ],
@@ -44,7 +56,7 @@ export function ThreatDistributionChart({ distribution }: ThreatDistributionChar
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: { animateRotate: true, duration: 900 },
+        animation: prefersReducedMotion() ? false : { animateRotate: true, duration: 500 },
         plugins: {
           legend: { display: false },
         },
@@ -57,7 +69,7 @@ export function ThreatDistributionChart({ distribution }: ThreatDistributionChar
         chartInstanceRef.current.destroy();
       }
     };
-  }, [distribution]);
+  }, [distribution, theme]);
 
-  return <canvas ref={canvasRef} />;
+  return <canvas ref={canvasRef} role="img" aria-label="Distribution of classified attack events" />;
 }

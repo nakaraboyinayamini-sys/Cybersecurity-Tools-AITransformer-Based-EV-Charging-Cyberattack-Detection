@@ -2,7 +2,7 @@
  * NEXUS GUARD v2.0 — KPI Card Component
  */
 
-import React from "react";
+import type { CSSProperties } from "react";
 
 interface KpiCardProps {
   label: string;
@@ -18,13 +18,13 @@ export function KpiCard({
   value,
   suffix,
   sub,
-  accent = "#00e5ff",
+  accent = "var(--ac-cyan)",
   status,
 }: KpiCardProps) {
   return (
     <div
       className="kpi-card fade-in-up"
-      style={{ "--kpi-accent": accent }}
+      style={{ "--kpi-accent": accent } as CSSProperties}
     >
       <div className="kpi-label">{label}</div>
       <div className="flex items-baseline justify-between">
@@ -35,12 +35,12 @@ export function KpiCard({
           )}
         </div>
         {status && (
-          <span className="text-[11px] font-mono font-medium" style={{ color: accent }}>
+          <span className="text-xs font-mono font-medium" style={{ color: accent }}>
             {status}
           </span>
         )}
       </div>
-      {sub && <div className="text-[11px] text-slate-500 mt-2 font-mono">{sub}</div>}
+      {sub && <div className="text-xs text-[var(--text-3)] mt-2 font-mono">{sub}</div>}
     </div>
   );
 }

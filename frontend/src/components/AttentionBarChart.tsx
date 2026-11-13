@@ -2,8 +2,12 @@
  * NEXUS GUARD v2.0 — Transformer Self-Attention Bar Chart (Chart.js)
  */
 
-import React, { useEffect, useRef } from "react";
-import Chart from "chart.js";
+import { useEffect, useRef } from "react";
+import { Chart, registerables } from "chart.js";
+Chart.register(...registerables);
+
+import { useTheme } from "./ui/ThemeProvider";
+import { cssVar, withAlpha, prefersReducedMotion } from "../theme/chartTheme";
 
 interface AttentionBarChartProps {
   weights: Record<string, number>;
@@ -12,12 +16,17 @@ interface AttentionBarChartProps {
 export function AttentionBarChart({ weights }: AttentionBarChartProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const chartInstanceRef = useRef<Chart | null>(null);
+  const { theme } = useTheme();
 
   useEffect(() => {
-    if (!canvasRef.current || !window.Chart) return;
+    if (!canvasRef.current) return;
 
     const ctx = canvasRef.current.getContext("2d");
     if (!ctx) return;
+
+    const accent = cssVar("--ac-blue");
+    const grid = cssVar("--border");
+    const tick = cssVar("--text-3");
 
     const labels = Object.keys(weights);
     const values = Object.values(weights);
@@ -25,10 +34,6 @@ export function AttentionBarChart({ weights }: AttentionBarChartProps) {
     if (chartInstanceRef.current) {
       chartInstanceRef.current.destroy();
     }
-
-    const gradPurple = ctx.createLinearGradient(0, 0, 0, 240);
-    gradPurple.addColorStop(0, "#b06bff");
-    gradPurple.addColorStop(1, "#6366f1");
 
     chartInstanceRef.current = new Chart(ctx, {
       type: "bar",
@@ -38,24 +43,24 @@ export function AttentionBarChart({ weights }: AttentionBarChartProps) {
           {
             label: "Self-Attention Weight (%)",
             data: values,
-            backgroundColor: gradPurple,
+            backgroundColor: withAlpha(accent, 0.85),
             borderRadius: 4,
-            hoverBackgroundColor: "#00e5ff",
+            hoverBackgroundColor: accent,
           },
         ],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 700, easing: "easeOutQuart" },
+        animation: prefersReducedMotion() ? false : { duration: 400, easing: "easeOutQuart" },
         scales: {
           x: {
-            ticks: { color: "#94a8c8", font: { family: "JetBrains Mono", size: 9 }, maxRotation: 45, minRotation: 45 },
+            ticks: { color: tick, font: { family: "JetBrains Mono", size: 11 }, maxRotation: 45, minRotation: 45 },
             grid: { display: false },
           },
           y: {
-            ticks: { color: "#94a8c8", font: { family: "JetBrains Mono", size: 10 } },
-            grid: { color: "rgba(148,168,200,0.05)" },
+            ticks: { color: tick, font: { family: "JetBrains Mono", size: 11 } },
+            grid: { color: withAlpha(grid, 1) },
           },
         },
         plugins: {
@@ -69,7 +74,7 @@ export function AttentionBarChart({ weights }: AttentionBarChartProps) {
         chartInstanceRef.current.destroy();
       }
     };
-  }, [weights]);
+  }, [weights, theme]);
 
-  return <canvas ref={canvasRef} />;
+  return <canvas ref={canvasRef} role="img" aria-label="Transformer self-attention weights per input feature" />;
 }

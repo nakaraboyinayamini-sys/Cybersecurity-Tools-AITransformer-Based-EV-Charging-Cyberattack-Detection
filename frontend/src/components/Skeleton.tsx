@@ -2,7 +2,6 @@
  * NEXUS GUARD v2.0 — Skeleton Loading Components
  */
 
-import React from "react";
 
 interface SkeletonProps {
   variant?: "text" | "title" | "card" | "chart" | "row";
